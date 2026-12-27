@@ -153,7 +153,7 @@ function showStep() {
     $("g-tip").textContent = "Just move your hands naturally: wave, scratch your head, hold your phone, touch your face. Anything that is NOT a seal.";
   } else {
     const [name, img, tip] = SEALS[st.seal];
-    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg`; $("g-name").textContent = name; $("g-tip").textContent = tip + " Hold it still, move a little between pictures.";
+    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg`; $("g-real").src = `real/${st.seal}.jpg`; $("g-name").textContent = name; $("g-tip").textContent = tip + " Hold it still, move a little between pictures.";
   }
   $("g-where").textContent = WHERE[st.dist];
   $("d-close").classList.toggle("sel", st.dist === "close"); $("d-far").classList.toggle("sel", st.dist === "far");
@@ -163,6 +163,8 @@ function showStep() {
   $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
 }
 $("g-img").onclick = () => { if (window.open3D && curStep) window.open3D(curStep.seal, SEALS[curStep.seal][0]); };
+$("g-real").onclick = () => { $("vreal-name").textContent = SEALS[curStep.seal][0] + " (real)"; $("vreal-img").src = `real/${curStep.seal}.jpg`; $("vreal").classList.add("on"); };
+$("vreal-close").onclick = () => $("vreal").classList.remove("on");
 $("d-close").onclick = () => { if (!busy) { curStep.dist = "close"; showStep(); } };
 $("d-far").onclick = () => { if (!busy) { curStep.dist = "far"; showStep(); } };
 $("b-back").onclick = () => { if (!busy) { guided = false; showPicker(); } };

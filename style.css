@@ -15,7 +15,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 .top{display:flex;align-items:center;gap:10px}.bar{flex:1;height:8px;background:#2a2c3c;border-radius:4px;overflow:hidden}
 #prog{height:100%;width:0;background:#5fe0a0;transition:width .3s}
 .guide{display:flex;gap:12px;align-items:center;margin:10px 0}
-.guide img{width:110px;height:110px;object-fit:contain;background:#efe6d8;border-radius:12px;flex:none}
+.guide img{width:88px;height:88px;object-fit:contain;background:#efe6d8;border-radius:12px;flex:none}
 .guide p{margin:.2em 0}.where{color:#ffd84a;font-weight:600}
 .cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:60vh;margin:0 auto}
 .cam video{width:100%;height:100%;object-fit:contain;display:block;transform:scaleX(-1)}
@@ -39,5 +39,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 .v3d.on{display:flex}.v3d-top{display:flex;justify-content:space-between;align-items:center;font-size:1.2em;margin-bottom:8px}
 .v3d-top button{background:#2a2c3c;color:#fff;width:44px;height:44px;font-size:20px}
 #v3d-canvas{flex:1;border-radius:14px;overflow:hidden;touch-action:none}.v3d .small{text-align:center}
-.guide{position:relative}.tap3d{position:absolute;left:4px;top:92px;font-size:.7em;background:#000a;padding:1px 6px;border-radius:6px}
+.tap3d{position:absolute;left:4px;bottom:4px;font-size:.7em;background:#000a;padding:1px 6px;border-radius:6px}
 #g-img{cursor:zoom-in}
+.gimgs{display:flex;gap:6px;flex:none}.gi{position:relative}.gi .tap3d{top:auto;bottom:4px}
+#g-real{object-fit:cover;background:#000;cursor:zoom-in}.vreal-img{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:14px}

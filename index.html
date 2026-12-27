@@ -41,7 +41,7 @@
   <section id="s-rec" class="screen">
     <button id="b-back" class="ghost">← All seals</button>
     <div class="guide">
-      <img id="g-img" alt="" title="Tap for 3D"><span class="tap3d">tap: 3D</span>
+      <div class="gimgs"><div class="gi"><img id="g-img" alt="" title="Tap for 3D"><span class="tap3d">tap: 3D</span></div><div class="gi"><img id="g-real" alt="real hands"><span class="tap3d">real</span></div></div>
       <div>
         <h2 id="g-name"></h2>
         <p id="g-tip"></p>
@@ -81,6 +81,7 @@
   </section>
 
 </main>
+<div id="vreal" class="v3d"><div class="v3d-top"><b id="vreal-name"></b><button id="vreal-close">✕</button></div><img id="vreal-img" class="vreal-img" alt=""><p class="small">Real hands doing this seal</p></div>
 <div id="v3d" class="v3d"><div class="v3d-top"><b id="v3d-name"></b><button id="v3d-close">✕</button></div>
   <div id="v3d-canvas"></div><p class="small">Drag to turn · pinch to zoom</p></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
