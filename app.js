@@ -7,9 +7,9 @@ const FPS = 5, WIDTH = 640, SECONDS = 5;   // every clip: 5 s = 25 pictures
 const OUT = ["rat","ox","tiger","hare","dragon","snake","horse","ram","monkey","bird","dog","boar","claps","unknown","guard","spare"];
 const SEALS = {
   dog:    ["Dog",    "dog",     "One hand flat on top of the other hand's fist, palms down."],
-  ram:    ["Ram",    "ram",     "Two fingers of one hand point up. The other hand wraps around them, its two fingers up too."],
+  ram:    ["Ram",    "ram",     "Like Tiger, but only ONE hand's two fingers point up. The other hand wraps around it, its fingers folded down."],
   snake:  ["Snake",  "snake",   "Fingers locked together, palms pressed tight."],
-  tiger:  ["Tiger",  "tiger",   "Fingers locked, both index + middle fingers pointing straight up together."],
+  tiger:  ["Tiger",  "tiger",   "Fingers locked, BOTH hands' index + middle fingers pointing straight up together (4 fingers up)."],
   monkey: ["Monkey", "monkey",  "Hands flat, one palm on top of the other, fingers pointing sideways."],
   rat:    ["Rat",    "rat",     "One hand makes a fist on top. The other hand's two fingers go up into it from below."],
   ox:     ["Ox",     "ox",      "Two fingers of one hand point sideways, two fingers of the other point up, crossing them."],
