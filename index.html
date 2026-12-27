@@ -11,7 +11,7 @@
 
   <section id="s-intro" class="screen on">
     <h1>🥷 Help train Jutsu Dojo</h1>
-    <p>Jutsu Dojo is a game where you cast jutsu with real hand seals in front of your camera. The game's AI needs to see <b>many different people</b> to learn the seals. This takes about <b>5–10 minutes</b>.</p>
+    <p>Jutsu Dojo is a game where you cast jutsu with real hand seals in front of your camera. The game's AI needs to see <b>many different people</b> to learn the seals. Do <b>any seals you like</b>: even 1 helps. Each recording is 5 seconds.</p>
     <div class="card">
       <h3>What gets recorded</h3>
       <ul>
@@ -31,25 +31,20 @@
   </section>
 
   <section id="s-plan" class="screen">
-    <h2>All 13 seals 🔥</h2>
-    <p>Each seal is done twice: once close, once far away. Then two clips of "no seal". About 10 minutes.</p>
-    <p>How long should each recording be?</p>
-    <button class="big" data-len="4">4 seconds (20 pictures)</button>
-    <button class="big alt" data-len="6">6 seconds (30 pictures)</button>
-    <button class="big alt" data-len="10">10 seconds (50 pictures)</button>
-    <p class="small">After each recording you can look through the pictures, delete bad ones, or retake.</p>
+    <h2>Pick a seal 👇</h2>
+    <p id="pick-n" class="small"></p>
+    <div id="pick" class="pick"></div>
+    <button id="b-finish" class="big alt">I'm finished</button>
   </section>
 
   <section id="s-rec" class="screen">
-    <div class="top">
-      <div class="bar"><div id="prog"></div></div>
-      <span id="step-n"></span>
-    </div>
+    <button id="b-back" class="ghost">← All seals</button>
     <div class="guide">
       <img id="g-img" alt="">
       <div>
         <h2 id="g-name"></h2>
         <p id="g-tip"></p>
+        <div class="dist"><button id="d-close">📏 Close</button><button id="d-far">🚶 Far</button></div>
         <p id="g-where" class="where"></p>
       </div>
     </div>
@@ -60,7 +55,6 @@
     </div>
     <div class="row">
       <button id="b-rec" class="big">⏺ Record</button>
-      <button id="b-skip" class="ghost">Skip</button>
     </div>
     <p id="up" class="small"></p>
   </section>
@@ -81,7 +75,7 @@
     <h1>🎉 Thank you!</h1>
     <p id="done-msg">Finishing uploads…</p>
     <div class="card"><p>Your helper code (keep it if you ever want your pictures deleted):</p><p id="code" class="code"></p></div>
-    <button id="b-more" class="big alt">Do another round (different spot or clothes)</button>
+    <button id="b-more" class="big alt">Record more (different spot or clothes helps a lot!)</button>
   </section>
 
 </main>

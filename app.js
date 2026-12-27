@@ -1,7 +1,7 @@
 // Jutsu Dojo Seal Helper: shows how to do each seal, records short clips on the visitor's device, uploads them.
 const SUPA = "https://hyzzjmsjgwbkobymjhvm.supabase.co";
 const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5enpqbXNqZ3dia29ieW1qaHZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNDM4OTIsImV4cCI6MjExMzkxOTg5Mn0.rlkLTWp-tyYi0_T5BriTzR0FlOAz5VIKtJPik24_l5A";
-const FPS = 5, WIDTH = 640; let SECONDS = 4;
+const FPS = 5, WIDTH = 640, SECONDS = 5;   // every clip: 5 s = 25 pictures
 
 // model output order (index = class id)
 const OUT = ["rat","ox","tiger","hare","dragon","snake","horse","ram","monkey","bird","dog","boar","claps","unknown","guard","spare"];
@@ -20,6 +20,7 @@ const SEALS = {
   boar:   ["Boar",   "boar",    "Backs of the fingers touching, fingertips pointing down."],
   guard:  ["Guard",  "mizunoe", "Both palms facing up, one hand resting in the other."],
 };
+const NEEDED = ["dog", "ram"];   // weakest seals right now: shown as "most needed"
 const ALL = ["dog","ram","snake","tiger","monkey","rat","ox","hare","dragon","horse","bird","boar","guard"];
 const WHERE = {
   close: "📏 CLOSE: arm's length away. Chest and both hands in the picture.",
@@ -28,7 +29,7 @@ const WHERE = {
 
 const $ = id => document.getElementById(id);
 const sid = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2))).toLowerCase();
-let steps = [], stepIdx = 0, round = 0, busy = false, model = null, lastSees = null;
+let curStep = null, busy = false, model = null, lastSees = null;
 const video = $("video"), grab = document.createElement("canvas");
 
 function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); }
@@ -85,9 +86,9 @@ async function predict() {
 }
 async function liveLoop() {
   while (true) {
-    if ($("s-rec").classList.contains("on") && steps[stepIdx]) {
+    if ($("s-rec").classList.contains("on") && curStep) {
       try { lastSees = await predict(); } catch (e) { lastSees = null; }
-      const want = steps[stepIdx].seal, el = $("sees");
+      const want = curStep.seal, el = $("sees");
       if (lastSees) {
         const ok = lastSees.seal === want;
         el.className = "sees" + (ok ? " ok" : "");
@@ -100,6 +101,7 @@ async function liveLoop() {
 }
 
 // ---------- flow ----------
+const doneCount = {};   // "dog_close" -> clips kept
 $("agree").onchange = e => $("b-start").disabled = !e.target.checked;
 $("b-start").onclick = async () => {
   try {
@@ -107,18 +109,28 @@ $("b-start").onclick = async () => {
     video.srcObject = stream; await video.play();
   } catch (e) { alert("Couldn't open the camera. Please allow camera access and try again."); return; }
   upload("session.json", json({ nick: $("nick").value.trim().slice(0, 30), agreed: true, at: new Date().toISOString(), ua: navigator.userAgent }), "application/json");
-  loadModel(); show("s-plan");
+  loadModel(); showPicker();
 };
-document.querySelectorAll("[data-len]").forEach(b => b.onclick = () => {
-  SECONDS = +b.dataset.len; const list = ALL;
-  steps = [...list.map(s => ({ seal: s, dist: "close" })), { seal: "none", dist: "close" },
-           ...list.map(s => ({ seal: s, dist: "far" })), { seal: "none", dist: "far" }];
-  stepIdx = 0; round++; showStep(); show("s-rec");
-});
+function showPicker() {
+  const g = $("pick"); g.innerHTML = "";
+  [...ALL, "none"].forEach(k => {
+    const name = k === "none" ? "No seal" : SEALS[k][0];
+    const c = (doneCount[k + "_close"] || 0), f = (doneCount[k + "_far"] || 0);
+    const d = document.createElement("button"); d.className = "pk" + (c + f ? " done" : "");
+    d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<img src="img/${SEALS[k][1]}.jpg" alt="">`) +
+      `<b>${name}</b>` + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
+      `<span class="cnt">${c ? "close ✓" : "close"} · ${f ? "far ✓" : "far"}</span>`;
+    d.onclick = () => openSeal(k, c && !f ? "far" : "close");
+    g.appendChild(d);
+  });
+  const total = Object.values(doneCount).reduce((x, y) => x + y, 0);
+  $("pick-n").textContent = total ? `You've done ${total} recording${total > 1 ? "s" : ""} so far. Thank you! 🙏` : "Pick any seal you like. Do as many or as few as you want.";
+  $("b-finish").style.display = total ? "block" : "none";
+  show("s-plan");
+}
+function openSeal(seal, dist) { curStep = { seal, dist }; showStep(); show("s-rec"); }
 function showStep() {
-  const st = steps[stepIdx];
-  $("prog").style.width = (100 * stepIdx / steps.length) + "%";
-  $("step-n").textContent = `${stepIdx + 1}/${steps.length}`;
+  const st = curStep;
   if (st.seal === "none") {
     $("g-img").style.visibility = "hidden"; $("g-name").textContent = "No seal";
     $("g-tip").textContent = "Just move your hands naturally: wave, scratch your head, hold your phone, touch your face. Anything that is NOT a seal.";
@@ -127,14 +139,18 @@ function showStep() {
     $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg`; $("g-name").textContent = name; $("g-tip").textContent = tip + " Hold it still, move a little between pictures.";
   }
   $("g-where").textContent = WHERE[st.dist];
+  $("d-close").classList.toggle("sel", st.dist === "close"); $("d-far").classList.toggle("sel", st.dist === "far");
   $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
 }
+$("d-close").onclick = () => { if (!busy) { curStep.dist = "close"; showStep(); } };
+$("d-far").onclick = () => { if (!busy) { curStep.dist = "far"; showStep(); } };
+$("b-back").onclick = () => { if (!busy) showPicker(); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 $("b-rec").onclick = async () => {
   if (busy) return; busy = true; $("b-rec").disabled = true;
-  const st = steps[stepIdx], far = st.dist === "far", cnt = $("count");
+  const st = { ...curStep }, far = st.dist === "far", cnt = $("count");
   for (let i = far ? 5 : 3; i > 0; i--) { cnt.textContent = i; await sleep(1000); }   // extra time to walk back when far
-  clearShots(); cnt.className = "count rec"; const clip = `r${round}_${st.seal}_${st.dist}_${Date.now().toString(36)}`;
+  clearShots(); cnt.className = "count rec"; const clip = `${st.seal}_${st.dist}_${Date.now().toString(36)}`;
   const vw = video.videoWidth, vh = video.videoHeight, s = WIDTH / Math.max(vw, vh);
   grab.width = Math.round(vw * s); grab.height = Math.round(vh * s);
   for (let f = 0; f < FPS * SECONDS; f++) {
@@ -169,14 +185,9 @@ $("b-keep").onclick = () => {
   const { clip, st, w, h } = pending, kept = [];
   shots.forEach((s, i) => { if (!s.del) { upload(`${clip}/${String(i).padStart(3, "0")}.jpg`, s.blob, "image/jpeg"); kept.push(i); } });
   upload(`${clip}/meta.json`, json({ seal: st.seal, dist: st.dist, fps: FPS, recorded: shots.length, kept, w, h, ai: shots.map(s => s.ai) }), "application/json");
-  clearShots(); show("s-rec"); next();
+  doneCount[st.seal + "_" + st.dist] = (doneCount[st.seal + "_" + st.dist] || 0) + 1;
+  clearShots(); showPicker();
 };
 $("b-retake").onclick = () => { clearShots(); show("s-rec"); showStep(); };
-$("b-skip").onclick = () => { if (!busy) next(); };
-function next() {
-  stepIdx++;
-  if (stepIdx >= steps.length) { $("code").textContent = sid; show("s-done"); status(); return; }
-  if (steps[stepIdx].dist === "far" && steps[stepIdx - 1].dist !== "far") alert("Now the FAR part! Prop your device up (against a wall, a book…) and step back 2–3 m so your whole upper body shows.");
-  showStep();
-}
-$("b-more").onclick = () => show("s-plan");
+$("b-finish").onclick = () => { $("code").textContent = sid; show("s-done"); status(); };
+$("b-more").onclick = () => showPicker();

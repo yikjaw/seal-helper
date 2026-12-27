@@ -30,3 +30,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-height:40vh;overflow:auto}
 .grid div{position:relative;cursor:pointer}.grid img{width:100%;display:block;border-radius:4px;border:2px solid transparent}
 .grid div.cur img{border-color:#ffd84a}.grid div.del img{opacity:.25}.grid div.del::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff4d4d;font-size:28px;font-weight:800}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.pk{background:#1f2130;color:#eceef5;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid transparent}
+.pk img,.pk .noimg{width:72px;height:72px;object-fit:contain;background:#efe6d8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.pk.done{border-color:#5fe0a0}.pk .need{font-size:.72em;color:#ffd84a}.pk .cnt{font-size:.72em;color:#9aa0b8}
+.dist{display:flex;gap:6px;margin:6px 0}.dist button{flex:1;padding:8px;background:#2a2c3c;color:#cfd3e6}.dist button.sel{background:#ffb347;color:#14151c;font-weight:700}
