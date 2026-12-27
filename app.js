@@ -107,20 +107,22 @@ $("b-start").onclick = async () => {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
     video.srcObject = stream; await video.play();
+    const fit = () => { if (video.videoWidth) document.querySelector(".cam").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`; };
+    video.addEventListener("resize", fit); fit();   // show the WHOLE camera picture (what gets saved), not a cropped part
   } catch (e) { alert("Couldn't open the camera. Please allow camera access and try again."); return; }
   upload("session.json", json({ nick: $("nick").value.trim().slice(0, 30), agreed: true, at: new Date().toISOString(), ua: navigator.userAgent }), "application/json");
   loadModel(); showPicker();
 };
 function showPicker() {
   const g = $("pick"); g.innerHTML = "";
-  [...ALL, "none"].forEach(k => {
+  ALL.forEach(k => {
     const name = k === "none" ? "No seal" : SEALS[k][0];
     const c = (doneCount[k + "_close"] || 0), f = (doneCount[k + "_far"] || 0);
     const d = document.createElement("button"); d.className = "pk" + (c + f ? " done" : "");
     d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<img src="img/${SEALS[k][1]}.jpg" alt="">`) +
       `<b>${name}</b>` + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
       `<span class="cnt">${c ? "close ✓" : "close"} · ${f ? "far ✓" : "far"}</span>`;
-    d.onclick = () => openSeal(k, c && !f ? "far" : "close");
+    d.onclick = () => { guided = false; openSeal(k, c && !f ? "far" : "close"); };
     g.appendChild(d);
   });
   const total = Object.values(doneCount).reduce((x, y) => x + y, 0);
@@ -128,6 +130,21 @@ function showPicker() {
   $("b-finish").style.display = total ? "block" : "none";
   show("s-plan");
 }
+// guided "train all": every seal close, then every seal far
+let guided = false;
+function guidedNext() {
+  for (const dist of ["close", "far"]) for (const k of ALL) if (!doneCount[k + "_" + dist] && !skipped.has(k + "_" + dist)) return { seal: k, dist };
+  return null;
+}
+const skipped = new Set();
+function goGuided() {
+  const n = guidedNext();
+  if (!n) { guided = false; alert("You did every seal, close and far! 🎉 Thank you so much!"); showPicker(); return; }
+  if (n.dist === "far" && (!curStep || curStep.dist !== "far")) alert("Now the FAR part! Prop your device up (against a wall, a book…) and step back 2–3 m so your whole upper body shows.");
+  openSeal(n.seal, n.dist);
+}
+$("b-all").onclick = () => { guided = true; skipped.clear(); curStep = null; goGuided(); };
+$("b-skip").onclick = () => { if (busy) return; skipped.add(curStep.seal + "_" + curStep.dist); goGuided(); };
 function openSeal(seal, dist) { curStep = { seal, dist }; showStep(); show("s-rec"); }
 function showStep() {
   const st = curStep;
@@ -140,11 +157,14 @@ function showStep() {
   }
   $("g-where").textContent = WHERE[st.dist];
   $("d-close").classList.toggle("sel", st.dist === "close"); $("d-far").classList.toggle("sel", st.dist === "far");
+  $("b-skip").style.display = guided ? "inline-block" : "none";
+  const left = guided ? ALL.length * 2 - Object.keys(doneCount).length - skipped.size : 0;
+  $("b-back").textContent = guided ? `← Stop (${left} left)` : "← All seals";
   $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
 }
 $("d-close").onclick = () => { if (!busy) { curStep.dist = "close"; showStep(); } };
 $("d-far").onclick = () => { if (!busy) { curStep.dist = "far"; showStep(); } };
-$("b-back").onclick = () => { if (!busy) showPicker(); };
+$("b-back").onclick = () => { if (!busy) { guided = false; showPicker(); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 $("b-rec").onclick = async () => {
   if (busy) return; busy = true; $("b-rec").disabled = true;
@@ -186,7 +206,7 @@ $("b-keep").onclick = () => {
   shots.forEach((s, i) => { if (!s.del) { upload(`${clip}/${String(i).padStart(3, "0")}.jpg`, s.blob, "image/jpeg"); kept.push(i); } });
   upload(`${clip}/meta.json`, json({ seal: st.seal, dist: st.dist, fps: FPS, recorded: shots.length, kept, w, h, ai: shots.map(s => s.ai) }), "application/json");
   doneCount[st.seal + "_" + st.dist] = (doneCount[st.seal + "_" + st.dist] || 0) + 1;
-  clearShots(); showPicker();
+  clearShots(); if (guided) goGuided(); else showPicker();
 };
 $("b-retake").onclick = () => { clearShots(); show("s-rec"); showStep(); };
 $("b-finish").onclick = () => { $("code").textContent = sid; show("s-done"); status(); };
