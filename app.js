@@ -1,0 +1,160 @@
+// Jutsu Dojo Seal Helper: shows how to do each seal, records short clips on the visitor's device, uploads them.
+const SUPA = "https://hyzzjmsjgwbkobymjhvm.supabase.co";
+const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5enpqbXNqZ3dia29ieW1qaHZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNDM4OTIsImV4cCI6MjExMzkxOTg5Mn0.rlkLTWp-tyYi0_T5BriTzR0FlOAz5VIKtJPik24_l5A";
+const FPS = 5, SECONDS = 4, WIDTH = 640;
+
+// model output order (index = class id)
+const OUT = ["rat","ox","tiger","hare","dragon","snake","horse","ram","monkey","bird","dog","boar","claps","unknown","guard","spare"];
+const SEALS = {
+  dog:    ["Dog",    "dog",     "One hand flat on top of the other hand's fist, palms down."],
+  ram:    ["Ram",    "ram",     "Two fingers of one hand point up. The other hand wraps around them, its two fingers up too."],
+  snake:  ["Snake",  "snake",   "Fingers locked together, palms pressed tight."],
+  tiger:  ["Tiger",  "tiger",   "Fingers locked, both index + middle fingers pointing straight up together."],
+  monkey: ["Monkey", "monkey",  "Hands flat, one palm on top of the other, fingers pointing sideways."],
+  rat:    ["Rat",    "rat",     "One hand makes a fist on top. The other hand's two fingers go up into it from below."],
+  ox:     ["Ox",     "ox",      "Two fingers of one hand point sideways, two fingers of the other point up, crossing them."],
+  hare:   ["Hare",   "hare",    "One hand points sideways, the other hand's finger points up on top of it."],
+  dragon: ["Dragon", "dragon",  "Fingers wrapped around each other, thumbs and pinkies making loops."],
+  horse:  ["Horse",  "horse",   "Index fingers and thumbs touch to make a triangle pointing up, other fingers bent."],
+  bird:   ["Bird",   "bird",    "Fingertips touch to make a pointed roof, thumbs crossed below."],
+  boar:   ["Boar",   "boar",    "Backs of the fingers touching, fingertips pointing down."],
+  guard:  ["Guard",  "mizunoe", "Both palms facing up, one hand resting in the other."],
+};
+const PLANS = { quick: ["dog","ram","snake","tiger","monkey","rat"],
+                all:   ["dog","ram","snake","tiger","monkey","rat","ox","hare","dragon","horse","bird","boar","guard"] };
+const WHERE = {
+  close: "📏 CLOSE: arm's length away. Chest and both hands in the picture.",
+  far:   "🚶 FAR: prop your device up, step back 2–3 m. Whole upper body in the picture.",
+};
+
+const $ = id => document.getElementById(id);
+const sid = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2))).toLowerCase();
+let steps = [], stepIdx = 0, round = 0, busy = false, model = null, lastSees = null;
+const video = $("video"), grab = document.createElement("canvas");
+
+function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); }
+
+// ---------- uploads (background queue, retries) ----------
+const queue = []; let active = 0, done = 0, total = 0, failed = 0;
+function upload(path, blob, type) { queue.push({ path, blob, type, tries: 0 }); total++; pump(); }
+function pump() {
+  while (active < 3 && queue.length) {
+    const j = queue.shift(); active++;
+    fetch(`${SUPA}/storage/v1/object/uploads/${sid}/${j.path}`, {
+      method: "POST", body: j.blob,
+      headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": j.type, "x-upsert": "false" },
+    }).then(r => { if (!r.ok && r.status !== 409) throw new Error(r.status); done++; })
+      .catch(() => { if (++j.tries < 4) setTimeout(() => { queue.push(j); pump(); }, 1500 * j.tries); else failed++; })
+      .finally(() => { active--; status(); pump(); });
+  }
+  status();
+}
+function status() {
+  const left = total - done - failed;
+  $("up").textContent = total ? (left ? `Uploading… ${done}/${total}` : `✅ All ${done} pictures uploaded${failed ? ` (${failed} failed)` : ""}`) : "";
+  if ($("s-done").classList.contains("on"))
+    $("done-msg").textContent = left ? `Finishing uploads… ${done}/${total} (keep this page open)` : `All done! ${done} pictures sent${failed ? `, ${failed} failed (bad connection)` : ""}. You're helping a lot 🙏`;
+}
+window.addEventListener("beforeunload", e => { if (total - done - failed > 0) { e.preventDefault(); e.returnValue = ""; } });
+const json = o => new Blob([JSON.stringify(o)], { type: "application/json" });
+
+// ---------- on-device model (live "model sees" check) ----------
+async function loadModel() {
+  try {
+    ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+    model = await ort.InferenceSession.create("model.onnx", { executionProviders: ["wasm"] });
+    liveLoop();
+  } catch (e) { console.warn("model failed", e); }
+}
+const inCanvas = Object.assign(document.createElement("canvas"), { width: 416, height: 416 });
+async function predict() {
+  if (!model || !video.videoWidth) return null;
+  const c = inCanvas.getContext("2d", { willReadFrequently: true });
+  const r = Math.min(416 / video.videoWidth, 416 / video.videoHeight);
+  c.fillStyle = "rgb(114,114,114)"; c.fillRect(0, 0, 416, 416);
+  c.drawImage(video, 0, 0, video.videoWidth * r, video.videoHeight * r);
+  const px = c.getImageData(0, 0, 416, 416).data, N = 416 * 416, t = new Float32Array(3 * N);
+  for (let i = 0; i < N; i++) { t[i] = px[i * 4 + 2]; t[N + i] = px[i * 4 + 1]; t[2 * N + i] = px[i * 4]; }   // BGR, 0..255
+  const res = await model.run({ [model.inputNames[0]]: new ort.Tensor("float32", t, [1, 3, 416, 416]) });
+  const o = res[model.outputNames[0]].data, rows = o.length / 21;
+  let best = 0, cls = -1;
+  for (let a = 0; a < rows; a++) {
+    const obj = o[a * 21 + 4]; if (obj < 0.05) continue;
+    for (let k = 0; k < 16; k++) { if (k === 12 || k === 13 || k === 15) continue; const s = obj * o[a * 21 + 5 + k]; if (s > best) { best = s; cls = k; } }
+  }
+  return best >= 0.5 ? { seal: OUT[cls], score: best } : { seal: null, score: best };
+}
+async function liveLoop() {
+  while (true) {
+    if ($("s-rec").classList.contains("on") && steps[stepIdx]) {
+      try { lastSees = await predict(); } catch (e) { lastSees = null; }
+      const want = steps[stepIdx].seal, el = $("sees");
+      if (lastSees) {
+        const ok = lastSees.seal === want;
+        el.className = "sees" + (ok ? " ok" : "");
+        el.textContent = want === "none" ? (lastSees.seal ? `game AI sees: ${lastSees.seal}` : "game AI sees: no seal ✅")
+          : ok ? `✅ game AI sees ${SEALS[want][0]}!` : lastSees.seal ? `game AI sees: ${lastSees.seal}` : "game AI: not sure yet…";
+      }
+    }
+    await new Promise(r => setTimeout(r, 350));
+  }
+}
+
+// ---------- flow ----------
+$("agree").onchange = e => $("b-start").disabled = !e.target.checked;
+$("b-start").onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    video.srcObject = stream; await video.play();
+  } catch (e) { alert("Couldn't open the camera. Please allow camera access and try again."); return; }
+  upload("session.json", json({ nick: $("nick").value.trim().slice(0, 30), agreed: true, at: new Date().toISOString(), ua: navigator.userAgent }), "application/json");
+  loadModel(); show("s-plan");
+};
+document.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => {
+  const list = PLANS[b.dataset.plan];
+  steps = [...list.map(s => ({ seal: s, dist: "close" })), { seal: "none", dist: "close" },
+           ...list.map(s => ({ seal: s, dist: "far" })), { seal: "none", dist: "far" }];
+  stepIdx = 0; round++; showStep(); show("s-rec");
+});
+function showStep() {
+  const st = steps[stepIdx];
+  $("prog").style.width = (100 * stepIdx / steps.length) + "%";
+  $("step-n").textContent = `${stepIdx + 1}/${steps.length}`;
+  if (st.seal === "none") {
+    $("g-img").style.visibility = "hidden"; $("g-name").textContent = "No seal";
+    $("g-tip").textContent = "Just move your hands naturally: wave, scratch your head, hold your phone, half-make a seal. Anything that is NOT a seal.";
+  } else {
+    const [name, img, tip] = SEALS[st.seal];
+    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg`; $("g-name").textContent = name; $("g-tip").textContent = tip + " Hold it still, move a little between pictures.";
+  }
+  $("g-where").textContent = WHERE[st.dist];
+  if (st.dist === "far" && (stepIdx === 0 || steps[stepIdx - 1].dist !== "far")) alert("Now the FAR part! Prop your device up (against a wall, a book…) and step back 2–3 m so your whole upper body shows.");
+  $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+$("b-rec").onclick = async () => {
+  if (busy) return; busy = true; $("b-rec").disabled = true;
+  const st = steps[stepIdx], far = st.dist === "far", cnt = $("count");
+  for (let i = far ? 5 : 3; i > 0; i--) { cnt.textContent = i; await sleep(1000); }   // extra time to walk back when far
+  cnt.className = "count rec"; const clip = `r${round}_${st.seal}_${st.dist}_${Date.now().toString(36)}`;
+  const preds = [];
+  const vw = video.videoWidth, vh = video.videoHeight, s = WIDTH / Math.max(vw, vh);
+  grab.width = Math.round(vw * s); grab.height = Math.round(vh * s);
+  for (let f = 0; f < FPS * SECONDS; f++) {
+    cnt.textContent = `● REC ${Math.ceil(SECONDS - f / FPS)}s`;
+    grab.getContext("2d").drawImage(video, 0, 0, grab.width, grab.height);   // raw camera picture (not mirrored)
+    const blob = await new Promise(r => grab.toBlob(r, "image/jpeg", 0.82));
+    upload(`${clip}/${String(f).padStart(3, "0")}.jpg`, blob, "image/jpeg");
+    preds.push(lastSees ? lastSees.seal : null);
+    await sleep(1000 / FPS);
+  }
+  upload(`${clip}/meta.json`, json({ seal: st.seal, dist: st.dist, frames: FPS * SECONDS, w: grab.width, h: grab.height, ai: preds }), "application/json");
+  busy = false; next();
+};
+$("b-skip").onclick = () => { if (!busy) next(); };
+function next() {
+  stepIdx++;
+  if (stepIdx >= steps.length) { $("code").textContent = sid; show("s-done"); status(); return; }
+  showStep();
+}
+$("b-more").onclick = () => show("s-plan");
