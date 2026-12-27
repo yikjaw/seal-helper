@@ -31,10 +31,13 @@
   </section>
 
   <section id="s-plan" class="screen">
-    <h2>How much time do you have?</h2>
-    <button class="big" data-plan="quick">⚡ Quick: 6 seals (~5 min)</button>
-    <button class="big alt" data-plan="all">🔥 All 13 seals (~10 min)</button>
-    <p class="small">Each seal is done twice: once close, once far away. Then two clips of "no seal".</p>
+    <h2>All 13 seals 🔥</h2>
+    <p>Each seal is done twice: once close, once far away. Then two clips of "no seal". About 10 minutes.</p>
+    <p>How long should each recording be?</p>
+    <button class="big" data-len="4">4 seconds (20 pictures)</button>
+    <button class="big alt" data-len="6">6 seconds (30 pictures)</button>
+    <button class="big alt" data-len="10">10 seconds (50 pictures)</button>
+    <p class="small">After each recording you can look through the pictures, delete bad ones, or retake.</p>
   </section>
 
   <section id="s-rec" class="screen">
@@ -60,6 +63,18 @@
       <button id="b-skip" class="ghost">Skip</button>
     </div>
     <p id="up" class="small"></p>
+  </section>
+
+  <section id="s-review" class="screen">
+    <h2>Check your pictures</h2>
+    <p class="small">Tap a picture to delete it (hands blurry, out of the picture, wrong seal). Tap again to keep it.</p>
+    <img id="rv-big" class="rv-big" alt="">
+    <input id="rv-seek" type="range" min="0" value="0" class="seek">
+    <div id="rv-grid" class="grid"></div>
+    <div class="row">
+      <button id="b-keep" class="big">✅ Keep <span id="rv-n"></span></button>
+      <button id="b-retake" class="big alt">↺ Retake</button>
+    </div>
   </section>
 
   <section id="s-done" class="screen">

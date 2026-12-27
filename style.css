@@ -25,3 +25,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 .sees.ok{background:#1f8a5acc}
 .row{display:flex;gap:8px;align-items:center}.row .big{flex:1}
 .code{font:700 1.1em ui-monospace,monospace;word-break:break-all;color:#5fe0a0}
+.rv-big{width:100%;border-radius:12px;background:#000;display:block}
+.seek{width:100%;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-height:40vh;overflow:auto}
+.grid div{position:relative;cursor:pointer}.grid img{width:100%;display:block;border-radius:4px;border:2px solid transparent}
+.grid div.cur img{border-color:#ffd84a}.grid div.del img{opacity:.25}.grid div.del::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff4d4d;font-size:28px;font-weight:800}
