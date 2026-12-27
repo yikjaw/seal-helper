@@ -86,7 +86,7 @@ async function predict() {
 }
 async function liveLoop() {
   while (true) {
-    if ($("s-rec").classList.contains("on") && curStep) {
+    if ($("s-rec").classList.contains("on") && curStep && !document.querySelector(".v3d.on")) {
       try { lastSees = await predict(); } catch (e) { lastSees = null; }
       const want = curStep.seal, el = $("sees");
       if (lastSees) {
@@ -119,10 +119,10 @@ function showPicker() {
     const name = k === "none" ? "No seal" : SEALS[k][0];
     const c = (doneCount[k + "_close"] || 0), f = (doneCount[k + "_far"] || 0);
     const d = document.createElement("button"); d.className = "pk" + (c + f ? " done" : "");
-    d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<img src="img/${SEALS[k][1]}.jpg" alt="">`) +
-      `<b>${name}</b>` + (k === "none" ? "" : `<span class="cnt">tap picture: 3D</span>`) + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
+    d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg" alt=""><img class="pkreal" src="real/${k}.jpg" alt=""></div>`) +
+      `<b>${name}</b>` + (k === "none" ? "" : `<span class="cnt">tap pictures: 3D / real</span>`) + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
       `<span class="cnt">${c ? "close ✓" : "close"} · ${f ? "far ✓" : "far"}</span>`;
-    d.onclick = e => { if (e.target.tagName === "IMG" && window.open3D) { window.open3D(k, name); return; } guided = false; openSeal(k, c && !f ? "far" : "close"); };
+    d.onclick = e => { if (e.target.classList.contains("pkreal")) { showReal(k); return; } if (e.target.tagName === "IMG" && window.open3D) { window.open3D(k, name); return; } guided = false; openSeal(k, c && !f ? "far" : "close"); };
     g.appendChild(d);
   });
   const total = Object.values(doneCount).reduce((x, y) => x + y, 0);
@@ -163,7 +163,8 @@ function showStep() {
   $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
 }
 $("g-img").onclick = () => { if (window.open3D && curStep) window.open3D(curStep.seal, SEALS[curStep.seal][0]); };
-$("g-real").onclick = () => { $("vreal-name").textContent = SEALS[curStep.seal][0] + " (real)"; $("vreal-img").src = `real/${curStep.seal}.jpg`; $("vreal").classList.add("on"); };
+function showReal(k) { $("vreal-name").textContent = SEALS[k][0] + " (real hands)"; $("vreal-img").src = `real/${k}.jpg`; $("vreal").classList.add("on"); }
+$("g-real").onclick = () => showReal(curStep.seal);
 $("vreal-close").onclick = () => $("vreal").classList.remove("on");
 $("d-close").onclick = () => { if (!busy) { curStep.dist = "close"; showStep(); } };
 $("d-far").onclick = () => { if (!busy) { curStep.dist = "far"; showStep(); } };

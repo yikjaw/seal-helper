@@ -43,3 +43,4 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 #g-img{cursor:zoom-in}
 .gimgs{display:flex;gap:6px;flex:none}.gi{position:relative}.gi .tap3d{top:auto;bottom:4px}
 #g-real{object-fit:cover;background:#000;cursor:zoom-in}.vreal-img{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:14px}
+.pkimgs{position:relative}.pkimgs .pkreal{position:absolute;right:-10px;bottom:-6px;width:40px;height:40px;object-fit:cover;border:2px solid #1f2130;border-radius:8px;background:#000}
