@@ -18,7 +18,7 @@ const SEALS = {
   horse:  ["Horse",  "horse",   "Index fingers and thumbs touch to make a triangle pointing up, other fingers bent."],
   bird:   ["Bird",   "bird",    "Fingertips touch to make a pointed roof, thumbs crossed below."],
   boar:   ["Boar",   "boar",    "Backs of the fingers touching, fingertips pointing down."],
-  guard:  ["Guard",  "mizunoe", "Both palms facing up, one hand resting in the other."],
+  guard:  ["Guard",  "guard",   "Both hands up at chest height, open palms facing the camera, fingers spread."],
 };
 const NEEDED = ["dog", "ram"];   // weakest seals right now: shown as "most needed"
 const ALL = ["dog","ram","snake","tiger","monkey","rat","ox","hare","dragon","horse","bird","boar","guard"];
