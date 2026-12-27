@@ -120,9 +120,9 @@ function showPicker() {
     const c = (doneCount[k + "_close"] || 0), f = (doneCount[k + "_far"] || 0);
     const d = document.createElement("button"); d.className = "pk" + (c + f ? " done" : "");
     d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<img src="img/${SEALS[k][1]}.jpg" alt="">`) +
-      `<b>${name}</b>` + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
+      `<b>${name}</b>` + (k === "none" ? "" : `<span class="cnt">tap picture: 3D</span>`) + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
       `<span class="cnt">${c ? "close ✓" : "close"} · ${f ? "far ✓" : "far"}</span>`;
-    d.onclick = () => { guided = false; openSeal(k, c && !f ? "far" : "close"); };
+    d.onclick = e => { if (e.target.tagName === "IMG" && window.open3D) { window.open3D(k, name); return; } guided = false; openSeal(k, c && !f ? "far" : "close"); };
     g.appendChild(d);
   });
   const total = Object.values(doneCount).reduce((x, y) => x + y, 0);
@@ -162,6 +162,7 @@ function showStep() {
   $("b-back").textContent = guided ? `← Stop (${left} left)` : "← All seals";
   $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
 }
+$("g-img").onclick = () => { if (window.open3D && curStep) window.open3D(curStep.seal, SEALS[curStep.seal][0]); };
 $("d-close").onclick = () => { if (!busy) { curStep.dist = "close"; showStep(); } };
 $("d-far").onclick = () => { if (!busy) { curStep.dist = "far"; showStep(); } };
 $("b-back").onclick = () => { if (!busy) { guided = false; showPicker(); } };
