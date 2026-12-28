@@ -164,9 +164,14 @@ function showStep() {
   $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
 }
 $("g-img").onclick = () => { if (window.open3D && curStep) window.open3D(curStep.seal, SEALS[curStep.seal][0]); };
-function showReal(k) { $("vreal-name").textContent = SEALS[k][0] + " (real hands)"; $("vreal-img").src = `real/${k}.jpg?v=8`; $("vreal").classList.add("on"); }
+// big views (3D hands / real photo): the phone's Back button closes them instead of leaving the page
+window.overlayOpened = () => { if (!(history.state && history.state.ov)) history.pushState({ ov: 1 }, ""); };
+window.overlayClose = () => { if (history.state && history.state.ov) history.back(); else closeOverlays(); };
+function closeOverlays() { document.querySelectorAll(".v3d.on").forEach(e => e.classList.remove("on")); if (window.stop3D) window.stop3D(); }
+addEventListener("popstate", closeOverlays);
+function showReal(k) { $("vreal-name").textContent = SEALS[k][0] + " (real hands)"; $("vreal-img").src = `real/${k}.jpg?v=8`; $("vreal").classList.add("on"); overlayOpened(); }
 $("g-real").onclick = () => showReal(curStep.seal);
-$("vreal-close").onclick = () => $("vreal").classList.remove("on");
+$("vreal-close").onclick = () => overlayClose();
 $("d-close").onclick = () => { if (!busy) { curStep.dist = "close"; showStep(); } };
 $("d-far").onclick = () => { if (!busy) { curStep.dist = "far"; showStep(); } };
 $("b-back").onclick = () => { if (!busy) { guided = false; showPicker(); } };

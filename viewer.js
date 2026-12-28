@@ -19,7 +19,7 @@ function size() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.se
 function loop() { if (!running) return; ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); }
 window.open3D = async (seal, name) => {
   document.getElementById("v3d-name").textContent = name || seal;
-  box.classList.add("on"); size(); running = true; loop();
+  box.classList.add("on"); size(); running = true; loop(); if (window.overlayOpened) window.overlayOpened();
   if (current) { scene.remove(current); current = null; }
   cam.position.set(0, 0.05, 0.75); ctl.target.set(0, 0, 0); ctl.autoRotate = true;
   try {
@@ -27,5 +27,6 @@ window.open3D = async (seal, name) => {
     current = cache[seal]; current.traverse(o => { if (o.isMesh) o.material = skin; }); scene.add(current);
   } catch (e) { document.getElementById("v3d-name").textContent = "Couldn't load the 3D hands"; }
 };
-document.getElementById("v3d-close").onclick = () => { box.classList.remove("on"); running = false; };
+window.stop3D = () => { running = false; };
+document.getElementById("v3d-close").onclick = () => { if (window.overlayClose) window.overlayClose(); else { box.classList.remove("on"); running = false; } };
 addEventListener("resize", () => running && size());
