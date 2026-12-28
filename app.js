@@ -154,7 +154,8 @@ function showStep() {
     $("g-tip").textContent = "Just move your hands naturally: wave, scratch your head, hold your phone, touch your face. Anything that is NOT a seal.";
   } else {
     const [name, img, tip] = SEALS[st.seal];
-    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg`; $("g-real").src = REAL ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = REAL ? "" : "none"; $("g-name").textContent = name; $("g-tip").textContent = tip + " Hold it still, move a little between pictures.";
+    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg`; $("g-real").src = REAL ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = REAL ? "" : "none";
+    $("g-vidbox").style.display = VID(st.seal) ? "" : "none"; $("g-vid").src = VID(st.seal) ? `vid/${st.seal}.webp?v=13` : ""; $("g-name").textContent = name; $("g-tip").textContent = tip + " Hold it still, move a little between pictures.";
   }
   $("g-where").textContent = WHERE[st.dist];
   $("d-close").classList.toggle("sel", st.dist === "close"); $("d-far").classList.toggle("sel", st.dist === "far");
@@ -171,7 +172,10 @@ function closeOverlays() { document.querySelectorAll(".v3d.on").forEach(e => e.c
 addEventListener("popstate", closeOverlays);
 const REAL_N = k => k === "guard" ? 2 : 3;   // extra photos: real/<seal>_1..N.jpg (owner's own hands)
 let realK = null, realI = 1;
-function realShow() { $("vreal-img").src = `real/${realK}_${realI}.jpg?v=12`; $("vreal-n").textContent = `${realI} / ${REAL_N(realK)}`; }
+const VID = k => k !== "guard" && k !== "none";   // looping clips: vid/<seal>.webp (owner's own hands, no face)
+function showVid(k) { realK = null; $("vreal-name").textContent = SEALS[k][0] + " (video)"; $("vreal-img").src = `vid/${k}.webp?v=13`; $("vreal-n").textContent = "▶ loop";
+  $("vreal-prev").style.visibility = $("vreal-next").style.visibility = "hidden"; $("vreal").classList.add("on"); overlayOpened(); }
+function realShow() { $("vreal-prev").style.visibility = $("vreal-next").style.visibility = ""; $("vreal-img").src = `real/${realK}_${realI}.jpg?v=12`; $("vreal-n").textContent = `${realI} / ${REAL_N(realK)}`; }
 function realStep(d) { if (!realK) return; const n = REAL_N(realK); realI = (realI - 1 + d + n) % n + 1; realShow(); }
 function showReal(k) { realK = k; realI = 1; $("vreal-name").textContent = SEALS[k][0] + " (real hands)"; realShow(); $("vreal").classList.add("on"); overlayOpened(); }
 $("vreal-prev").onclick = () => realStep(-1); $("vreal-next").onclick = () => realStep(1);
@@ -180,6 +184,7 @@ $("vreal-prev").onclick = () => realStep(-1); $("vreal-next").onclick = () => re
   im.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) realStep(dx < 0 ? 1 : -1); });
   im.onclick = () => realStep(1); }
 $("g-real").onclick = () => showReal(curStep.seal);
+$("g-vid").onclick = () => showVid(curStep.seal);
 $("vreal-close").onclick = () => overlayClose();
 $("d-close").onclick = () => { if (!busy) { curStep.dist = "close"; showStep(); } };
 $("d-far").onclick = () => { if (!busy) { curStep.dist = "far"; showStep(); } };
