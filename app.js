@@ -187,37 +187,40 @@ $("b-rec").onclick = async () => {
     cnt.textContent = `● REC ${Math.ceil(SECONDS - f / FPS)}s`;
     grab.getContext("2d").drawImage(video, 0, 0, grab.width, grab.height);   // raw camera picture (not mirrored)
     const blob = await new Promise(r => grab.toBlob(r, "image/jpeg", 0.82));
-    shots.push({ blob, url: URL.createObjectURL(blob), del: false, ai: lastSees ? lastSees.seal : null });
+    shots.push({ blob, url: URL.createObjectURL(blob), ai: lastSees ? lastSees.seal : null });
+    upload(`${clip}/${String(f).padStart(3, "0")}.jpg`, blob, "image/jpeg");   // sent right away: nothing is lost if they leave
     await sleep(1000 / FPS);
   }
-  busy = false; review({ clip, st, w: grab.width, h: grab.height });
+  upload(`${clip}/meta.json`, json({ seal: st.seal, dist: st.dist, fps: FPS, recorded: shots.length, kept: shots.map((_, i) => i), w: grab.width, h: grab.height, ai: shots.map(s => s.ai) }), "application/json");
+  doneCount[st.seal + "_" + st.dist] = (doneCount[st.seal + "_" + st.dist] || 0) + 1;
+  busy = false; review({ clip, st });
 };
 
-// ---------- review: look through, delete bad pictures, keep or retake ----------
+// ---------- review: the clip is already sent; look through it, then Next, or Redo (marks it thrown away) ----------
 let shots = [], pending = null, cur = 0;
 function review(p) {
   pending = p; cur = 0; const g = $("rv-grid"); g.innerHTML = "";
   shots.forEach((s, i) => {
     const d = document.createElement("div"); d.innerHTML = `<img src="${s.url}">`;
-    d.onclick = () => { s.del = !s.del; setCur(i); };
+    d.onclick = () => setCur(i);
     g.appendChild(d);
   });
   $("rv-seek").max = shots.length - 1; setCur(0); show("s-review");
 }
 function setCur(i) {
   cur = i; $("rv-big").src = shots[i].url; $("rv-seek").value = i;
-  [...$("rv-grid").children].forEach((d, k) => { d.classList.toggle("cur", k === i); d.classList.toggle("del", shots[k].del); });
-  const n = shots.filter(s => !s.del).length; $("rv-n").textContent = `(${n} pictures)`; $("b-keep").disabled = n === 0;
+  [...$("rv-grid").children].forEach((d, k) => d.classList.toggle("cur", k === i));
 }
 $("rv-seek").oninput = e => setCur(+e.target.value);
 function clearShots() { shots.forEach(s => URL.revokeObjectURL(s.url)); shots = []; }
 $("b-keep").onclick = () => {
-  const { clip, st, w, h } = pending, kept = [];
-  shots.forEach((s, i) => { if (!s.del) { upload(`${clip}/${String(i).padStart(3, "0")}.jpg`, s.blob, "image/jpeg"); kept.push(i); } });
-  upload(`${clip}/meta.json`, json({ seal: st.seal, dist: st.dist, fps: FPS, recorded: shots.length, kept, w, h, ai: shots.map(s => s.ai) }), "application/json");
-  doneCount[st.seal + "_" + st.dist] = (doneCount[st.seal + "_" + st.dist] || 0) + 1;
   clearShots(); if (guided) goGuided(); else showPicker();
 };
-$("b-retake").onclick = () => { clearShots(); show("s-rec"); showStep(); };
+$("b-retake").onclick = () => {   // throw this clip away and record it again
+  const { clip, st } = pending, k = st.seal + "_" + st.dist;
+  upload(`${clip}/redo.json`, json({ redo: true, at: new Date().toISOString() }), "application/json");
+  doneCount[k] = Math.max(0, (doneCount[k] || 1) - 1); if (!doneCount[k]) delete doneCount[k];
+  clearShots(); show("s-rec"); showStep();
+};
 $("b-finish").onclick = () => { $("code").textContent = sid; show("s-done"); status(); };
 $("b-more").onclick = () => showPicker();
