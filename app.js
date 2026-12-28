@@ -169,7 +169,16 @@ window.overlayOpened = () => { if (!(history.state && history.state.ov)) history
 window.overlayClose = () => { if (history.state && history.state.ov) history.back(); else closeOverlays(); };
 function closeOverlays() { document.querySelectorAll(".v3d.on").forEach(e => e.classList.remove("on")); if (window.stop3D) window.stop3D(); }
 addEventListener("popstate", closeOverlays);
-function showReal(k) { $("vreal-name").textContent = SEALS[k][0] + " (real hands)"; $("vreal-img").src = `real/${k}.jpg?v=8`; $("vreal").classList.add("on"); overlayOpened(); }
+const REAL_N = k => k === "guard" ? 2 : 3;   // extra photos: real/<seal>_1..N.jpg (owner's own hands)
+let realK = null, realI = 1;
+function realShow() { $("vreal-img").src = `real/${realK}_${realI}.jpg?v=12`; $("vreal-n").textContent = `${realI} / ${REAL_N(realK)}`; }
+function realStep(d) { if (!realK) return; const n = REAL_N(realK); realI = (realI - 1 + d + n) % n + 1; realShow(); }
+function showReal(k) { realK = k; realI = 1; $("vreal-name").textContent = SEALS[k][0] + " (real hands)"; realShow(); $("vreal").classList.add("on"); overlayOpened(); }
+$("vreal-prev").onclick = () => realStep(-1); $("vreal-next").onclick = () => realStep(1);
+{ let x0 = null; const im = $("vreal-img");
+  im.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  im.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) realStep(dx < 0 ? 1 : -1); });
+  im.onclick = () => realStep(1); }
 $("g-real").onclick = () => showReal(curStep.seal);
 $("vreal-close").onclick = () => overlayClose();
 $("d-close").onclick = () => { if (!busy) { curStep.dist = "close"; showStep(); } };
