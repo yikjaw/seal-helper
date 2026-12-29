@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jutsu Dojo · Seal Helper</title>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <main id="app">
@@ -53,6 +53,8 @@
       <video id="video" playsinline muted autoplay></video>
       <div id="count" class="count"></div>
       <div id="sees" class="sees"></div>
+      <div class="camctl"><button id="b-flip" title="Front / back camera">🔄</button><button id="b-lens" title="Other lens (wide)">🔭</button></div>
+      <label class="zoomrow">Zoom <input id="zoom" type="range"></label>
     </div>
     <div class="row">
       <button id="b-rec" class="big">⏺ Record</button>
@@ -87,6 +89,6 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="viewer.js?v=10"></script>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

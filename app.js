@@ -104,13 +104,40 @@ async function liveLoop() {
 // ---------- flow ----------
 const doneCount = {};   // "dog_close" -> clips kept
 $("agree").onchange = e => $("b-start").disabled = !e.target.checked;
+// ---------- camera: front/back flip, lens (wide) and zoom ----------
+let facing = "user", lenses = [], lensI = 0, camLabel = "";
+async function openCam(deviceId) {
+  if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+  const v = { width: { ideal: 1280 }, height: { ideal: 720 } };
+  if (deviceId) v.deviceId = { exact: deviceId }; else v.facingMode = facing;
+  const stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+  video.srcObject = stream; await video.play();
+  const tr = stream.getVideoTracks()[0], set = tr.getSettings ? tr.getSettings() : {};
+  if (set.facingMode) facing = set.facingMode === "environment" ? "environment" : "user";
+  camLabel = tr.label || facing;
+  video.classList.toggle("back", facing === "environment");   // only the selfie camera is shown mirrored
+  // lenses of this side (e.g. "Back Ultra Wide Camera"): the 🔭 button cycles through them
+  const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+  const isBack = d => /back|rear|environment|wide|tele|后|背面/i.test(d.label);
+  lenses = all.filter(d => d.label ? isBack(d) === (facing === "environment") : true);
+  lensI = Math.max(0, lenses.findIndex(d => d.deviceId === set.deviceId));
+  $("b-lens").style.display = lenses.length > 1 ? "" : "none";
+  // zoom (Android Chrome): slider, lowest value = widest
+  const cap = tr.getCapabilities ? tr.getCapabilities() : {}, z = $("zoom");
+  if (cap.zoom && cap.zoom.max > cap.zoom.min) {
+    z.min = cap.zoom.min; z.max = cap.zoom.max; z.step = cap.zoom.step || 0.1; z.value = set.zoom || cap.zoom.min;
+    z.parentElement.style.display = ""; z.oninput = () => tr.applyConstraints({ advanced: [{ zoom: +z.value }] }).catch(() => {});
+    if (cap.zoom.min < (set.zoom || 1)) { z.value = cap.zoom.min; z.oninput(); }   // start as wide as it goes
+  } else z.parentElement.style.display = "none";
+  const fit = () => { if (video.videoWidth) document.querySelector(".cam").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`; };
+  video.onresize = fit; fit();   // show the WHOLE camera picture (what gets saved), not a cropped part
+}
+$("b-flip").onclick = async () => { if (busy) return; facing = facing === "user" ? "environment" : "user";
+  try { await openCam(); } catch (e) { facing = facing === "user" ? "environment" : "user"; alert("This phone has no other camera."); await openCam().catch(() => {}); } };
+$("b-lens").onclick = async () => { if (busy || lenses.length < 2) return; lensI = (lensI + 1) % lenses.length;
+  try { await openCam(lenses[lensI].deviceId); } catch (e) { await openCam().catch(() => {}); } };
 $("b-start").onclick = async () => {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-    video.srcObject = stream; await video.play();
-    const fit = () => { if (video.videoWidth) document.querySelector(".cam").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`; };
-    video.addEventListener("resize", fit); fit();   // show the WHOLE camera picture (what gets saved), not a cropped part
-  } catch (e) { alert("Couldn't open the camera. Please allow camera access and try again."); return; }
+  try { await openCam(); } catch (e) { alert("Couldn't open the camera. Please allow camera access and try again."); return; }
   upload("session.json", json({ nick: $("nick").value.trim().slice(0, 30), agreed: true, at: new Date().toISOString(), ua: navigator.userAgent }), "application/json");
   loadModel(); showPicker();
 };
@@ -205,7 +232,7 @@ $("b-rec").onclick = async () => {
     upload(`${clip}/${String(f).padStart(3, "0")}.jpg`, blob, "image/jpeg");   // sent right away: nothing is lost if they leave
     await sleep(1000 / FPS);
   }
-  upload(`${clip}/meta.json`, json({ seal: st.seal, dist: st.dist, fps: FPS, recorded: shots.length, kept: shots.map((_, i) => i), w: grab.width, h: grab.height, ai: shots.map(s => s.ai) }), "application/json");
+  upload(`${clip}/meta.json`, json({ seal: st.seal, dist: st.dist, fps: FPS, cam: facing, lens: camLabel.slice(0, 60), recorded: shots.length, kept: shots.map((_, i) => i), w: grab.width, h: grab.height, ai: shots.map(s => s.ai) }), "application/json");
   doneCount[st.seal + "_" + st.dist] = (doneCount[st.seal + "_" + st.dist] || 0) + 1;
   busy = false; review({ clip, st });
 };
