@@ -19,10 +19,19 @@ const SEALS = {
   bird:   ["Bird",   "bird",    "Fingertips touch to make a pointed roof, thumbs crossed below."],
   boar:   ["Boar",   "boar",    "Backs of the fingers touching, fingertips pointing down."],
   guard:  ["Guard",  "guard",   "Both hands up at chest height, open palms facing the camera, fingers spread."],
+  // NEW: release signs (one hand, fire the jutsu) + Decoy. Keep the other hand down or out of the picture.
+  rfire:  ["Fire release",      "rfire",  "ONE hand, palm to the camera, all fingers bent like claws. Other hand down."],
+  rwater: ["Water release",     "rwater", "ONE hand flat, palm facing down, fingers together, held sideways like a calm water surface. Other hand down."],
+  rwind:  ["Wind release",      "rwind",  "ONE hand: index + middle finger up and spread in a V, thumb holds the other fingers down. Other hand down."],
+  rearth: ["Earth release",     "rearth", "ONE hand: a tight fist, knuckles to the camera. Other hand down."],
+  rlight: ["Lightning release", "rlight", "ONE hand: only the index finger points straight up at the sky, the rest folded. Other hand down."],
+  decoy:  ["Decoy",             "decoy",  "BOTH hands: index + middle fingers together on each hand, crossed in a + (one hand upright, one sideways)."],
 };
+const NEW_SIGNS = new Set(["rfire", "rwater", "rwind", "rearth", "rlight", "decoy"]);   // no real photos / 3D yet
+const HASREAL = k => REAL && !NEW_SIGNS.has(k);
 const REAL = true;    // real hand photos: the owner's own hands only (cropped, no face)
 const NEEDED = ["dog", "ram"];   // weakest seals right now: shown as "most needed"
-const ALL = ["dog","ram","snake","tiger","monkey","rat","ox","hare","dragon","horse","bird","boar","guard"];
+const ALL = ["dog","ram","snake","tiger","monkey","rat","ox","hare","dragon","horse","bird","boar","guard","rfire","rwater","rwind","rearth","rlight","decoy"];
 const WHERE = {
   close: "📏 CLOSE: arm's length away. Chest and both hands in the picture.",
   far:   "🚶 FAR: prop your device up, step back 2–3 m. Whole upper body in the picture.",
@@ -147,10 +156,10 @@ function showPicker() {
     const name = k === "none" ? "No seal" : SEALS[k][0];
     const c = (doneCount[k + "_close"] || 0), f = (doneCount[k + "_far"] || 0);
     const d = document.createElement("button"); d.className = "pk" + (c + f ? " done" : "");
-    d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg" alt="">${REAL ? `<img class="pkreal" src="real/${k}.jpg?v=8" alt="">` : ""}</div>`) +
+    d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg" alt="">${HASREAL(k) ? `<img class="pkreal" src="real/${k}.jpg?v=8" alt="">` : NEW_SIGNS.has(k) ? `<span class="pknew">NEW</span>` : ""}</div>`) +
       `<b>${name}</b>` + (k === "none" ? "" : `<span class="cnt">tap pictures: 3D / real</span>`) + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
       `<span class="cnt">${c ? "close ✓" : "close"} · ${f ? "far ✓" : "far"}</span>`;
-    d.onclick = e => { if (e.target.classList.contains("pkreal")) { showReal(k); return; } if (e.target.tagName === "IMG" && window.open3D) { window.open3D(k, name); return; } guided = false; openSeal(k, c && !f ? "far" : "close"); };
+    d.onclick = e => { if (e.target.classList.contains("pkreal")) { showReal(k); return; } if (e.target.tagName === "IMG" && window.open3D && !NEW_SIGNS.has(k)) { window.open3D(k, name); return; } guided = false; openSeal(k, c && !f ? "far" : "close"); };
     g.appendChild(d);
   });
   const total = Object.values(doneCount).reduce((x, y) => x + y, 0);
@@ -181,7 +190,7 @@ function showStep() {
     $("g-tip").textContent = "Just move your hands naturally: wave, scratch your head, hold your phone, touch your face. Anything that is NOT a seal.";
   } else {
     const [name, img, tip] = SEALS[st.seal];
-    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg`; $("g-real").src = REAL ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = REAL ? "" : "none";
+    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg`; $("g-img").nextElementSibling.style.display = NEW_SIGNS.has(st.seal) ? "none" : ""; $("g-real").src = HASREAL(st.seal) ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = HASREAL(st.seal) ? "" : "none";
     $("g-vidbox").style.display = VID(st.seal) ? "" : "none"; $("g-vid").src = VID(st.seal) ? `vid/${st.seal}.webp?v=13` : ""; $("g-name").textContent = name; $("g-tip").textContent = tip + " Hold it still, move a little between pictures.";
   }
   $("g-where").textContent = WHERE[st.dist];
@@ -191,7 +200,7 @@ function showStep() {
   $("b-back").textContent = guided ? `← Stop (${left} left)` : "← All seals";
   $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
 }
-$("g-img").onclick = () => { if (window.open3D && curStep) window.open3D(curStep.seal, SEALS[curStep.seal][0]); };
+$("g-img").onclick = () => { if (window.open3D && curStep && !NEW_SIGNS.has(curStep.seal)) window.open3D(curStep.seal, SEALS[curStep.seal][0]); };
 // big views (3D hands / real photo): the phone's Back button closes them instead of leaving the page
 window.overlayOpened = () => { if (!(history.state && history.state.ov)) history.pushState({ ov: 1 }, ""); };
 window.overlayClose = () => { if (history.state && history.state.ov) history.back(); else closeOverlays(); };
@@ -199,7 +208,7 @@ function closeOverlays() { document.querySelectorAll(".v3d.on").forEach(e => e.c
 addEventListener("popstate", closeOverlays);
 const REAL_N = k => k === "guard" ? 2 : 3;   // extra photos: real/<seal>_1..N.jpg (owner's own hands)
 let realK = null, realI = 1;
-const VID = k => k !== "guard" && k !== "none";   // looping clips: vid/<seal>.webp (owner's own hands, no face)
+const VID = k => k !== "guard" && k !== "none" && !NEW_SIGNS.has(k);   // looping clips: vid/<seal>.webp (owner's own hands, no face)
 function showVid(k) { realK = null; $("vreal-name").textContent = SEALS[k][0] + " (video)"; $("vreal-img").src = `vid/${k}.webp?v=13`; $("vreal-n").textContent = "▶ loop";
   $("vreal-prev").style.visibility = $("vreal-next").style.visibility = "hidden"; $("vreal").classList.add("on"); overlayOpened(); }
 function realShow() { $("vreal-prev").style.visibility = $("vreal-next").style.visibility = ""; $("vreal-img").src = `real/${realK}_${realI}.jpg?v=12`; $("vreal-n").textContent = `${realI} / ${REAL_N(realK)}`; }

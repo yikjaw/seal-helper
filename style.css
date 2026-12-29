@@ -46,3 +46,5 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 .gimgs{display:flex;gap:6px;flex:none}.gi{position:relative}.gi .tap3d{top:auto;bottom:4px}
 #g-real,#g-vid{object-fit:cover;background:#000;cursor:zoom-in}.vreal-wrap{flex:1;min-height:0;display:flex;align-items:center;gap:6px}.vreal-img{flex:1;min-width:0;height:100%;object-fit:contain;border-radius:14px;touch-action:pan-y}.vnav{background:#2a2c3c;color:#fff;width:44px;height:64px;font-size:20px;flex:none}
 .pkimgs{position:relative}.pkimgs .pkreal{position:absolute;right:-10px;bottom:-6px;width:40px;height:40px;object-fit:cover;border:2px solid #1f2130;border-radius:8px;background:#000}
+
+.pknew{position:absolute;right:-8px;top:-6px;background:#ff7a2f;color:#000;font-size:10px;font-weight:800;padding:1px 5px;border-radius:6px}
