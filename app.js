@@ -26,7 +26,7 @@ const SEALS = {
   rearth: ["Earth release",     "rearth", "ONE hand: a tight fist, knuckles to the camera. Other hand down."],
   rlight: ["Lightning release", "rlight", "ONE hand: finger gun: index finger points sideways, thumb straight up, the other fingers folded. Other hand down."],
   rsummon:["Summon release",    "rsummon","ONE hand: snap pose: thumb pressed on the middle fingertip like you're about to snap, index up, ring + pinky folded. Other hand down."],
-  decoy:  ["Decoy",             "decoy",  "BOTH hands: index + middle fingers together on each hand, crossed in a + (one hand upright, one sideways)."],
+  decoy:  ["Decoy",             "decoy",  "BOTH hands: each hand points only its index finger, and the two index fingers cross in a + (one upright, one sideways)."],
 };
 const NEW_SIGNS = new Set(["rfire", "rwater", "rwind", "rearth", "rlight", "rsummon", "decoy"]);   // no real photos / 3D yet
 const HASREAL = k => REAL && !NEW_SIGNS.has(k);
