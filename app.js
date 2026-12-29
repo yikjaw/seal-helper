@@ -21,10 +21,10 @@ const SEALS = {
   guard:  ["Guard",  "guard",   "Both hands up at chest height, open palms facing the camera, fingers spread."],
   // NEW: release signs (one hand, fire the jutsu) + Decoy. Keep the other hand down or out of the picture.
   rfire:  ["Fire release",      "rfire",  "ONE hand, palm to the camera, all fingers bent like claws. Other hand down."],
-  rwater: ["Water release",     "rwater", "ONE hand flat, palm facing down, fingers together, held sideways like a calm water surface. Other hand down."],
-  rwind:  ["Wind release",      "rwind",  "ONE hand: index + middle finger up and spread in a V, thumb holds the other fingers down. Other hand down."],
+  rwater: ["Water release",     "rwater", "ONE hand: index + pinky up (horns), middle + ring folded under the thumb, palm to the camera. Other hand down."],
+  rwind:  ["Wind release",      "rwind",  "ONE hand: cross your fingers (middle finger over the index finger), ring + pinky folded, palm to the camera. Other hand down."],
   rearth: ["Earth release",     "rearth", "ONE hand: a tight fist, knuckles to the camera. Other hand down."],
-  rlight: ["Lightning release", "rlight", "ONE hand: only the index finger points straight up at the sky, the rest folded. Other hand down."],
+  rlight: ["Lightning release", "rlight", "ONE hand: snap pose: thumb pressed on the middle fingertip like you're about to snap, index up, ring + pinky folded. Other hand down."],
   decoy:  ["Decoy",             "decoy",  "BOTH hands: index + middle fingers together on each hand, crossed in a + (one hand upright, one sideways)."],
 };
 const NEW_SIGNS = new Set(["rfire", "rwater", "rwind", "rearth", "rlight", "decoy"]);   // no real photos / 3D yet
