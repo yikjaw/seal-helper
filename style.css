@@ -41,7 +41,6 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 .pk{background:#1f2130;color:#eceef5;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid transparent}
 .pk b{font-size:.9em;line-height:1.2}.pk img{width:80px;height:80px;object-fit:contain;background:#efe6d8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:36px}
 .pk.done{border-color:#5fe0a0}.pk .need{font-size:.72em;color:#ffd84a}.pk .cnt{font-size:.72em;color:#9aa0b8}
-.dist{display:flex;gap:4px;flex:none}.dist button{padding:0 10px;min-height:44px;font-size:.9em;white-space:nowrap;background:#2a2c3c;color:#cfd3e6}.dist button.sel{background:#ffb347;color:#14151c;font-weight:700}
 .v3d{display:none;position:fixed;inset:0;background:#14151cf2;z-index:10;padding:12px;flex-direction:column}
 .v3d.on{display:flex}.v3d-top{display:flex;justify-content:space-between;align-items:center;font-size:1.2em;margin-bottom:8px}
 .v3d-top button{background:#2a2c3c;color:#fff;width:44px;height:44px;font-size:20px}
@@ -56,6 +55,6 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
   #app{max-width:none}
   #s-rec.on{display:grid;grid-template-columns:minmax(250px,38%) 1fr;grid-template-rows:auto 1fr auto;gap:6px 10px}
   #s-rec .rtop{grid-area:1/1}#s-rec .guide{grid-area:2/1;overflow-y:auto;min-height:0}#s-rec .foot{grid-area:3/1}#s-rec .cam{grid-area:1/2/4/3}
-  .dist button{padding:0 8px}.rtop h2{font-size:1em}.gi{height:70px}
+  .rtop h2{font-size:1em}.gi{height:70px}
   #s-review .small,#s-review .grid{display:none}#s-intro .foot{display:flex;gap:12px;align-items:center}#s-intro .foot .check{flex:1;margin:0}#s-intro .foot .big{width:auto;padding:12px 24px}
 }

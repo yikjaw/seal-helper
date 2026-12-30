@@ -33,10 +33,7 @@ const HASREAL = k => REAL && k !== "none";
 const REAL = true;    // real hand photos: the owner's own hands only (cropped, no face)
 const NEEDED = ["dog", "ram"];   // weakest seals right now: shown as "most needed"
 const ALL = ["dog","ram","snake","tiger","monkey","rat","ox","hare","dragon","horse","bird","boar","guard","rfire","rwater","rwind","rearth","rsummon","rpinky","decoy"];
-const WHERE = {
-  close: "📏 Arm's length away, chest and hands in the picture.",
-  far:   "🚶 Prop your phone up, step back 2–3 m, whole upper body in the picture.",
-};
+const WHERE = "📷 Near or far, both are fine. Just keep your hands in the picture.";
 
 const $ = id => document.getElementById(id);
 const sid = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2))).toLowerCase();
@@ -113,7 +110,7 @@ async function liveLoop() {
 }
 
 // ---------- flow ----------
-const doneCount = {};   // "dog_close" -> clips kept
+const doneCount = {};   // "dog" -> clips kept
 $("agree").onchange = e => $("b-start").disabled = !e.target.checked;
 // ---------- camera: front/back flip, lens (wide) and zoom ----------
 let facing = "user", lenses = [], lensI = 0, camLabel = "";
@@ -161,10 +158,10 @@ function showPicker() {
     const t = document.createElement("h3"); t.textContent = title; g.appendChild(t);
     const box = document.createElement("div"); box.className = "pick"; g.appendChild(box);
     keys.forEach(k => {
-      const c = doneCount[k + "_close"], f = doneCount[k + "_far"], d = document.createElement("button"); d.className = "pk" + (c || f ? " done" : "");
-      d.innerHTML = `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg?v=25" alt="">${HASREAL(k) ? `<img class="pkreal" src="real/${k}.jpg?v=8" alt="">` : ""}</div><b>${SEALS[k][0]}</b>` +
-        (c || f ? `<span class="cnt">${[c && "close ✓", f && "far ✓"].filter(Boolean).join(" · ")}</span>` : "");
-      d.onclick = () => { guided = false; openSeal(k, c && !f ? "far" : "close"); };   // 3D / photo / video are on the next screen
+      const c = doneCount[k], d = document.createElement("button"); d.className = "pk" + (c ? " done" : "");
+      d.innerHTML = `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg?v=26" alt="">${HASREAL(k) ? `<img class="pkreal" src="real/${k}.jpg?v=8" alt="">` : ""}</div><b>${SEALS[k][0]}</b>` +
+        (c ? `<span class="cnt">✓${c > 1 ? " " + c : ""}</span>` : "");
+      d.onclick = () => { guided = false; openSeal(k); };   // 3D / photo / video are on the next screen
       box.appendChild(d);
     });
   }
@@ -173,23 +170,20 @@ function showPicker() {
   $("b-finish").style.display = total ? "block" : "none";
   show("s-plan");
 }
-// guided "train all": every seal close, then every seal far
+// guided "train all": every seal once
 let guided = false;
-function guidedNext() {
-  for (const dist of ["close", "far"]) for (const k of ALL) if (!doneCount[k + "_" + dist] && !skipped.has(k + "_" + dist)) return { seal: k, dist };
-  return null;
-}
+const guidedNext = () => ALL.find(k => !doneCount[k] && !skipped.has(k));
 const skipped = new Set();
 function goGuided() {
   const n = guidedNext();
-  if (!n) { guided = false; alert("You did every seal, close and far! 🎉 Thank you so much!"); toPicker(); return; }
-  if (n.dist === "far" && (!curStep || curStep.dist !== "far")) alert("Now the FAR part! Prop your device up (against a wall, a book…) and step back 2–3 m so your whole upper body shows.");
-  openSeal(n.seal, n.dist);
+  if (!n) { guided = false; alert("You did every seal! 🎉 Thank you so much!"); toPicker(); return; }
+  openSeal(n);
 }
 $("b-all").onclick = () => { guided = true; skipped.clear(); curStep = null; goGuided(); };
 $("g-tip").onclick = () => $("g-tip").classList.toggle("full");
-$("b-skip").onclick = () => { if (busy) return; skipped.add(curStep.seal + "_" + curStep.dist); goGuided(); };
-function openSeal(seal, dist) { curStep = { seal, dist }; showStep(); show("s-rec"); pushRec(); }
+$("b-skip").onclick = () => { if (busy) return; skipped.add(curStep.seal); goGuided(); };
+function openSeal(seal) { curStep = { seal, dist: "any" };   // older clips say close / far
+  showStep(); show("s-rec"); pushRec(); }
 function pushRec() { if (!(history.state && history.state.rec)) history.pushState({ rec: 1 }, ""); }
 function showStep() {
   const st = curStep;
@@ -198,13 +192,12 @@ function showStep() {
     $("g-tip").textContent = "Just move your hands naturally: wave, scratch your head, hold your phone, touch your face. Anything that is NOT a seal.";
   } else {
     const [name, img, tip] = SEALS[st.seal];
-    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg?v=25`; $("g-img").nextElementSibling.style.display = ""; $("g-real").src = HASREAL(st.seal) ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = HASREAL(st.seal) ? "" : "none";
+    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg?v=26`; $("g-img").nextElementSibling.style.display = ""; $("g-real").src = HASREAL(st.seal) ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = HASREAL(st.seal) ? "" : "none";
     $("g-vidbox").style.display = VID(st.seal) ? "" : "none"; $("g-vid").src = VID(st.seal) ? `vid/${st.seal}.webp?v=13` : ""; $("g-name").textContent = name; $("g-tip").textContent = tip; $("g-tip").classList.remove("full");
   }
-  $("g-where").textContent = WHERE[st.dist];
-  $("d-close").classList.toggle("sel", st.dist === "close"); $("d-far").classList.toggle("sel", st.dist === "far");
+  $("g-where").textContent = WHERE;
   $("b-skip").style.display = guided ? "block" : "none";
-  const left = guided ? ALL.length * 2 - Object.keys(doneCount).length - skipped.size : 0;
+  const left = guided ? ALL.length - Object.keys(doneCount).length - skipped.size : 0;
   $("b-back").textContent = guided ? `← ${left} left` : "←";
   $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
 }
@@ -240,14 +233,12 @@ $("vreal-prev").onclick = () => realStep(-1); $("vreal-next").onclick = () => re
 $("g-real").onclick = () => showReal(curStep.seal);
 $("g-vid").onclick = () => showVid(curStep.seal);
 $("vreal-close").onclick = () => overlayClose();
-$("d-close").onclick = () => { if (!busy) { curStep.dist = "close"; showStep(); } };
-$("d-far").onclick = () => { if (!busy) { curStep.dist = "far"; showStep(); } };
 $("b-back").onclick = () => { if (!busy) toPicker(); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 $("b-rec").onclick = async () => {
   if (busy) return; busy = true; $("b-rec").disabled = true;
-  const st = { ...curStep }, far = st.dist === "far", cnt = $("count");
-  for (let i = far ? 5 : 3; i > 0; i--) { cnt.textContent = i; await sleep(1000); }   // extra time to walk back when far
+  const st = { ...curStep }, cnt = $("count");
+  for (let i = 4; i > 0; i--) { cnt.textContent = i; await sleep(1000); }   // time to get in place
   clearShots(); cnt.className = "count rec"; const clip = `${st.seal}_${st.dist}_${Date.now().toString(36)}`;
   const vw = video.videoWidth, vh = video.videoHeight, s = WIDTH / Math.max(vw, vh);
   grab.width = Math.round(vw * s); grab.height = Math.round(vh * s);
@@ -260,7 +251,7 @@ $("b-rec").onclick = async () => {
     await sleep(1000 / FPS);
   }
   upload(`${clip}/meta.json`, json({ seal: st.seal, dist: st.dist, fps: FPS, cam: facing, lens: camLabel.slice(0, 60), recorded: shots.length, kept: shots.map((_, i) => i), w: grab.width, h: grab.height, ai: shots.map(s => s.ai) }), "application/json");
-  doneCount[st.seal + "_" + st.dist] = (doneCount[st.seal + "_" + st.dist] || 0) + 1;
+  doneCount[st.seal] = (doneCount[st.seal] || 0) + 1;
   busy = false; review({ clip, st });
 };
 
@@ -286,7 +277,7 @@ $("b-keep").onclick = () => {
   if (guided) { clearShots(); goGuided(); } else toPicker();
 };
 $("b-retake").onclick = () => {   // throw this clip away and record it again
-  const { clip, st } = pending, k = st.seal + "_" + st.dist;
+  const { clip, st } = pending, k = st.seal;
   upload(`${clip}/redo.json`, json({ redo: true, at: new Date().toISOString() }), "application/json");
   doneCount[k] = Math.max(0, (doneCount[k] || 1) - 1); if (!doneCount[k]) delete doneCount[k];
   clearShots(); show("s-rec"); showStep();
