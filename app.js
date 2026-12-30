@@ -24,16 +24,15 @@ const SEALS = {
   rwater: ["Water release",     "rwater", "ONE hand: index + pinky up (horns), middle + ring folded under the thumb, palm to the camera. Other hand down."],
   rwind:  ["Wind release",      "rwind",  "ONE hand: cross your fingers (middle finger over the index finger), ring + pinky folded, palm to the camera. Other hand down."],
   rearth: ["Earth release",     "rearth", "ONE hand: a tight fist, knuckles to the camera. Other hand down."],
-  rlight: ["Lightning release", "rlight", "ONE hand: finger gun: index finger points sideways, thumb straight up, the other fingers folded. Other hand down."],
   rsummon:["Summon release",    "rsummon","ONE hand: snap pose: thumb pressed on the middle fingertip like you're about to snap, index up, ring + pinky folded. Other hand down."],
-  rpinky: ["Pinky release",     "rpinky", "ONE hand: a fist with ONLY the pinky finger sticking straight up, palm to the camera. Other hand down."],
+  rpinky: ["Lightning release", "rpinky", "ONE hand: a fist with ONLY the pinky finger sticking straight up, palm to the camera. Other hand down."],
   decoy:  ["Decoy",             "decoy",  "BOTH hands: each hand points only its index finger, and the two index fingers cross in a + (one upright, one sideways)."],
 };
-const NEW_SIGNS = new Set(["rfire", "rwater", "rwind", "rearth", "rlight", "rsummon", "rpinky", "decoy"]);   // no real photos / 3D yet
+const NEW_SIGNS = new Set(["rfire", "rwater", "rwind", "rearth", "rsummon", "rpinky", "decoy"]);   // no real photos / 3D yet
 const HASREAL = k => REAL && !NEW_SIGNS.has(k);
 const REAL = true;    // real hand photos: the owner's own hands only (cropped, no face)
 const NEEDED = ["dog", "ram"];   // weakest seals right now: shown as "most needed"
-const ALL = ["dog","ram","snake","tiger","monkey","rat","ox","hare","dragon","horse","bird","boar","guard","rfire","rwater","rwind","rearth","rlight","rsummon","rpinky","decoy"];
+const ALL = ["dog","ram","snake","tiger","monkey","rat","ox","hare","dragon","horse","bird","boar","guard","rfire","rwater","rwind","rearth","rsummon","rpinky","decoy"];
 const WHERE = {
   close: "📏 CLOSE: arm's length away. Chest and both hands in the picture.",
   far:   "🚶 FAR: prop your device up, step back 2–3 m. Whole upper body in the picture.",
