@@ -157,7 +157,7 @@ function showPicker() {
     const name = k === "none" ? "No seal" : SEALS[k][0];
     const c = (doneCount[k + "_close"] || 0), f = (doneCount[k + "_far"] || 0);
     const d = document.createElement("button"); d.className = "pk" + (c + f ? " done" : "");
-    d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg?v=21" alt="">${HASREAL(k) ? `<img class="pkreal" src="real/${k}.jpg?v=8" alt="">` : NEW_SIGNS.has(k) ? `<span class="pknew">NEW</span>` : ""}</div>`) +
+    d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg?v=22" alt="">${HASREAL(k) ? `<img class="pkreal" src="real/${k}.jpg?v=8" alt="">` : NEW_SIGNS.has(k) ? `<span class="pknew">NEW</span>` : ""}</div>`) +
       `<b>${name}</b>` + (k === "none" ? "" : `<span class="cnt">${HASREAL(k) ? "tap pictures: 3D / real" : "tap picture: 3D"}</span>`) + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
       `<span class="cnt">${c ? "close ✓" : "close"} · ${f ? "far ✓" : "far"}</span>`;
     d.onclick = e => { if (e.target.classList.contains("pkreal")) { showReal(k); return; } if (e.target.tagName === "IMG" && window.open3D) { window.open3D(k, name); return; } guided = false; openSeal(k, c && !f ? "far" : "close"); };
@@ -191,7 +191,7 @@ function showStep() {
     $("g-tip").textContent = "Just move your hands naturally: wave, scratch your head, hold your phone, touch your face. Anything that is NOT a seal.";
   } else {
     const [name, img, tip] = SEALS[st.seal];
-    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg?v=21`; $("g-img").nextElementSibling.style.display = ""; $("g-real").src = HASREAL(st.seal) ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = HASREAL(st.seal) ? "" : "none";
+    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg?v=22`; $("g-img").nextElementSibling.style.display = ""; $("g-real").src = HASREAL(st.seal) ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = HASREAL(st.seal) ? "" : "none";
     $("g-vidbox").style.display = VID(st.seal) ? "" : "none"; $("g-vid").src = VID(st.seal) ? `vid/${st.seal}.webp?v=13` : ""; $("g-name").textContent = name; $("g-tip").textContent = tip + " Hold it still, move a little between pictures.";
   }
   $("g-where").textContent = WHERE[st.dist];
