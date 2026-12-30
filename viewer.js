@@ -14,7 +14,7 @@ const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = tru
 ctl.minDistance = 0.25; ctl.maxDistance = 1.6; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.5;
 renderer.domElement.addEventListener("pointerdown", () => ctl.autoRotate = false);
 const loader = new GLTFLoader(), cache = {}; let current = null, running = false;
-const skin = new THREE.MeshStandardMaterial({ color: 0xd6a078, roughness: 0.65 });
+const skin = new THREE.MeshStandardMaterial({ color: 0xd6a078, roughness: 0.65, side: THREE.DoubleSide });
 function size() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 function loop() { if (!running) return; ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); }
 window.open3D = async (seal, name) => {
@@ -23,8 +23,10 @@ window.open3D = async (seal, name) => {
   if (current) { scene.remove(current); current = null; }
   cam.position.set(0, 0.05, 0.75); ctl.target.set(0, 0, 0); ctl.autoRotate = true;
   try {
-    if (!cache[seal]) cache[seal] = (await loader.loadAsync(`3d/${seal}.glb`)).scene;
+    if (!cache[seal]) cache[seal] = (await loader.loadAsync(`3d/${seal}.glb?v=21`)).scene;
     current = cache[seal]; current.traverse(o => { if (o.isMesh) o.material = skin; }); scene.add(current);
+    const d = new THREE.Box3().setFromObject(current).getSize(new THREE.Vector3()), big = Math.max(d.y, Math.hypot(d.x, d.z) / Math.min(1, cam.aspect));   // small one-hand signs: come closer
+    cam.position.set(0, 0.05, Math.min(0.75, Math.max(0.4, big * 2.6 + 0.05)));
   } catch (e) { document.getElementById("v3d-name").textContent = "Couldn't load the 3D hands"; }
 };
 window.stop3D = () => { running = false; };

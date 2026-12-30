@@ -21,14 +21,14 @@ const SEALS = {
   guard:  ["Guard",  "guard",   "Both hands up at chest height, open palms facing the camera, fingers spread."],
   // NEW: release signs (one hand, fire the jutsu) + Decoy. Keep the other hand down or out of the picture.
   rfire:  ["Fire release",      "rfire",  "ONE hand, palm to the camera, all fingers bent like claws. Other hand down."],
-  rwater: ["Water release",     "rwater", "ONE hand: index + pinky up (horns), middle + ring folded under the thumb, palm to the camera. Other hand down."],
+  rwater: ["Water release",     "rwater", "ONE hand: index + pinky up (horns), middle + ring folded, thumb out to the side, palm to the camera. Other hand down."],
   rwind:  ["Wind release",      "rwind",  "ONE hand: cross your fingers (middle finger over the index finger), ring + pinky folded, palm to the camera. Other hand down."],
-  rearth: ["Earth release",     "rearth", "ONE hand: a tight fist, knuckles to the camera. Other hand down."],
-  rsummon:["Summon release",    "rsummon","ONE hand: snap pose: thumb pressed on the middle fingertip like you're about to snap, index up, ring + pinky folded. Other hand down."],
+  rearth: ["Earth release",     "rearth", "ONE hand: a tight fist, thumb folded over the fingers. Other hand down."],
+  rsummon:["Summon release",    "rsummon","ONE hand: snap pose: thumb pressed on the middle fingertip like you're about to snap, the other three fingers up. Other hand down."],
   rpinky: ["Lightning release", "rpinky", "ONE hand: a fist with ONLY the pinky finger sticking straight up, palm to the camera. Other hand down."],
   decoy:  ["Decoy",             "decoy",  "BOTH hands: each hand points only its index finger, and the two index fingers cross in a + (one upright, one sideways)."],
 };
-const NEW_SIGNS = new Set(["rfire", "rwater", "rwind", "rearth", "rsummon", "rpinky", "decoy"]);   // no real photos / 3D yet
+const NEW_SIGNS = new Set(["rfire", "rwater", "rwind", "rearth", "rsummon", "rpinky", "decoy"]);   // no real photos yet
 const HASREAL = k => REAL && !NEW_SIGNS.has(k);
 const REAL = true;    // real hand photos: the owner's own hands only (cropped, no face)
 const NEEDED = ["dog", "ram"];   // weakest seals right now: shown as "most needed"
@@ -157,10 +157,10 @@ function showPicker() {
     const name = k === "none" ? "No seal" : SEALS[k][0];
     const c = (doneCount[k + "_close"] || 0), f = (doneCount[k + "_far"] || 0);
     const d = document.createElement("button"); d.className = "pk" + (c + f ? " done" : "");
-    d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg" alt="">${HASREAL(k) ? `<img class="pkreal" src="real/${k}.jpg?v=8" alt="">` : NEW_SIGNS.has(k) ? `<span class="pknew">NEW</span>` : ""}</div>`) +
-      `<b>${name}</b>` + (k === "none" ? "" : `<span class="cnt">tap pictures: 3D / real</span>`) + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
+    d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg?v=21" alt="">${HASREAL(k) ? `<img class="pkreal" src="real/${k}.jpg?v=8" alt="">` : NEW_SIGNS.has(k) ? `<span class="pknew">NEW</span>` : ""}</div>`) +
+      `<b>${name}</b>` + (k === "none" ? "" : `<span class="cnt">${HASREAL(k) ? "tap pictures: 3D / real" : "tap picture: 3D"}</span>`) + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
       `<span class="cnt">${c ? "close ✓" : "close"} · ${f ? "far ✓" : "far"}</span>`;
-    d.onclick = e => { if (e.target.classList.contains("pkreal")) { showReal(k); return; } if (e.target.tagName === "IMG" && window.open3D && !NEW_SIGNS.has(k)) { window.open3D(k, name); return; } guided = false; openSeal(k, c && !f ? "far" : "close"); };
+    d.onclick = e => { if (e.target.classList.contains("pkreal")) { showReal(k); return; } if (e.target.tagName === "IMG" && window.open3D) { window.open3D(k, name); return; } guided = false; openSeal(k, c && !f ? "far" : "close"); };
     g.appendChild(d);
   });
   const total = Object.values(doneCount).reduce((x, y) => x + y, 0);
@@ -191,7 +191,7 @@ function showStep() {
     $("g-tip").textContent = "Just move your hands naturally: wave, scratch your head, hold your phone, touch your face. Anything that is NOT a seal.";
   } else {
     const [name, img, tip] = SEALS[st.seal];
-    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg`; $("g-img").nextElementSibling.style.display = NEW_SIGNS.has(st.seal) ? "none" : ""; $("g-real").src = HASREAL(st.seal) ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = HASREAL(st.seal) ? "" : "none";
+    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg?v=21`; $("g-img").nextElementSibling.style.display = ""; $("g-real").src = HASREAL(st.seal) ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = HASREAL(st.seal) ? "" : "none";
     $("g-vidbox").style.display = VID(st.seal) ? "" : "none"; $("g-vid").src = VID(st.seal) ? `vid/${st.seal}.webp?v=13` : ""; $("g-name").textContent = name; $("g-tip").textContent = tip + " Hold it still, move a little between pictures.";
   }
   $("g-where").textContent = WHERE[st.dist];
@@ -201,7 +201,7 @@ function showStep() {
   $("b-back").textContent = guided ? `← Stop (${left} left)` : "← All seals";
   $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
 }
-$("g-img").onclick = () => { if (window.open3D && curStep && !NEW_SIGNS.has(curStep.seal)) window.open3D(curStep.seal, SEALS[curStep.seal][0]); };
+$("g-img").onclick = () => { if (window.open3D && curStep) window.open3D(curStep.seal, SEALS[curStep.seal][0]); };
 // big views (3D hands / real photo): the phone's Back button closes them instead of leaving the page
 window.overlayOpened = () => { if (!(history.state && history.state.ov)) history.pushState({ ov: 1 }, ""); };
 window.overlayClose = () => { if (history.state && history.state.ov) history.back(); else closeOverlays(); };
