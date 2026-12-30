@@ -4,50 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jutsu Dojo · Seal Helper</title>
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <main id="app">
 
   <section id="s-intro" class="screen on">
-    <h1>🥷 Help train Jutsu Dojo</h1>
-    <p>Jutsu Dojo is a game where you cast jutsu with real hand seals in front of your camera. The game's AI needs to see <b>many different people</b> to learn the seals. Do <b>any seals you like</b>: even 1 helps. Each recording is 5 seconds.</p>
-    <div class="card">
-      <h3>What gets recorded</h3>
-      <ul>
-        <li>Short camera clips (a few pictures per second) of you doing hand seals. Your face and room may be in them.</li>
-        <li>An optional nickname, and your device type.</li>
-      </ul>
-      <h3>What it's used for</h3>
-      <ul>
-        <li>Only to train the game's seal-recognition AI. Never shown publicly, never sold.</li>
-        <li>Want your pictures deleted later? Send the owner your <b>helper code</b> (shown at the end).</li>
-      </ul>
+    <div class="scroll">
+      <h1>🥷 Help train Jutsu Dojo</h1>
+      <p>A game where you cast jutsu with real hand seals on camera. The AI needs to see <b>many different people</b>. Do <b>any seals you like</b>, even 1 helps. Each takes 5 seconds.</p>
+      <div class="card">
+        <h3>What gets recorded</h3>
+        <ul>
+          <li>Short camera clips of you doing hand seals. Your face and room may be in them.</li>
+          <li>An optional nickname, and your device type.</li>
+        </ul>
+        <h3>What it's used for</h3>
+        <ul>
+          <li>Only to train the game's seal-recognition AI. Never shown publicly, never sold.</li>
+          <li>Want your pictures deleted later? Send the owner your <b>helper code</b> (shown at the end).</li>
+        </ul>
+      </div>
+      <label class="field">Nickname (optional)<input id="nick" maxlength="30" placeholder="e.g. Kai" autocomplete="off"></label>
+      <p class="small">Works best in Chrome or Safari. Nothing is uploaded until you press Record.</p>
     </div>
-    <label class="field">Nickname (optional)<input id="nick" maxlength="30" placeholder="e.g. Kai"></label>
-    <label class="check"><input type="checkbox" id="agree"> I agree to the above, and I'm 13 or older (or my parent/guardian agrees).</label>
-    <button id="b-start" class="big" disabled>Start camera</button>
-    <p class="small">Works best in Chrome or Safari. Nothing is uploaded until you press Record.</p>
+    <div class="foot">
+      <label class="check"><input type="checkbox" id="agree"> <span>I agree to the above, and I'm 13 or older (or my parent/guardian agrees).</span></label>
+      <button id="b-start" class="big" disabled>Start camera</button>
+    </div>
   </section>
 
   <section id="s-plan" class="screen">
-    <button id="b-all" class="big">🔥 Train all (guided, one after another)</button>
-    <h2>…or pick any seal 👇</h2>
-    <p id="pick-n" class="small"></p>
-    <div id="pick" class="pick"></div>
-    <button id="b-finish" class="big alt">I'm finished</button>
+    <div class="scroll">
+      <h2>Pick any seal 👇</h2>
+      <p id="pick-n" class="small"></p>
+      <div id="pick"></div>
+    </div>
+    <div class="foot row">
+      <button id="b-all" class="big">🔥 Do them all, one by one</button>
+      <button id="b-finish" class="big alt">I'm finished</button>
+    </div>
   </section>
 
   <section id="s-rec" class="screen">
-    <button id="b-back" class="ghost">← All seals</button>
+    <div class="rtop"><button id="b-back" class="ghost">←</button><h2 id="g-name"></h2>
+      <div class="dist"><button id="d-close">📏 Close</button><button id="d-far">🚶 Far</button></div></div>
     <div class="guide">
-      <div class="gimgs"><div class="gi"><img id="g-img" alt="" title="Tap for 3D"><span class="tap3d">tap: 3D</span></div><div class="gi"><img id="g-real" alt="real hands"><span class="tap3d">real</span></div><div class="gi" id="g-vidbox"><img id="g-vid" alt="video of real hands"><span class="tap3d">▶ video</span></div></div>
-      <div>
-        <h2 id="g-name"></h2>
-        <p id="g-tip"></p>
-        <div class="dist"><button id="d-close">📏 Close</button><button id="d-far">🚶 Far</button></div>
-        <p id="g-where" class="where"></p>
-      </div>
+      <div class="gimgs"><div class="gi"><img id="g-img" alt="3D hands"><span class="tap3d">3D</span></div><div class="gi"><img id="g-real" alt="real hands"><span class="tap3d">photo</span></div><div class="gi" id="g-vidbox"><img id="g-vid" alt="video of real hands"><span class="tap3d">▶ video</span></div></div>
+      <div class="gtxt"><p id="g-tip"></p><p id="g-where" class="where"></p></div>
     </div>
     <div class="cam">
       <video id="video" playsinline muted autoplay></video>
@@ -56,22 +60,21 @@
       <div class="camctl"><button id="b-flip" title="Front / back camera">🔄</button><button id="b-lens" title="Other lens (wide)">🔭</button></div>
       <label class="zoomrow">Zoom <input id="zoom" type="range"></label>
     </div>
-    <div class="row">
-      <button id="b-rec" class="big">⏺ Record</button>
-      <button id="b-skip" class="ghost">Skip</button>
+    <div class="foot">
+      <p id="up" class="small"></p>
+      <div class="row"><button id="b-rec" class="big">⏺ Record</button><button id="b-skip" class="big alt">Skip ➜</button></div>
     </div>
-    <p id="up" class="small"></p>
   </section>
 
   <section id="s-review" class="screen">
-    <h2>Sent ✅ Have a look</h2>
-    <p class="small">Your pictures are already sent. If it looks bad (blurry, hands cut off, wrong seal), tap Redo and it gets thrown away.</p>
+    <h2>Sent ✅ Looks good?</h2>
+    <p class="small">Blurry, hands cut off or wrong seal? Tap Redo and it gets thrown away.</p>
     <img id="rv-big" class="rv-big" alt="">
     <input id="rv-seek" type="range" min="0" value="0" class="seek">
     <div id="rv-grid" class="grid"></div>
-    <div class="row">
-      <button id="b-keep" class="big">Next ➜</button>
+    <div class="foot row">
       <button id="b-retake" class="big alt">↺ Redo</button>
+      <button id="b-keep" class="big">Next ➜</button>
     </div>
   </section>
 
@@ -87,8 +90,8 @@
 <div id="v3d" class="v3d"><div class="v3d-top"><b id="v3d-name"></b><button id="v3d-close">✕</button></div>
   <div id="v3d-canvas"></div><p class="small">Drag to turn · pinch to zoom</p></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="viewer.js?v=23"></script>
+<script type="module" src="viewer.js?v=24"></script>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

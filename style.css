@@ -1,7 +1,10 @@
 *{box-sizing:border-box}
-body{margin:0;background:#14151c;color:#eceef5;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-#app{max-width:560px;margin:0 auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-.screen{display:none}.screen.on{display:block}
+html{height:100%;-webkit-text-size-adjust:100%}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;overscroll-behavior:none;background:#14151c;color:#eceef5;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#app{max-width:600px;margin:0 auto}
+.screen{display:none;height:100vh;height:100dvh;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}.screen.on{display:flex}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}.foot{flex:none}.foot .big{margin:0}#up{margin:0 0 6px}#up:empty{display:none}.foot .check{margin:0 0 8px;font-size:.92em}
+#s-done{overflow-y:auto}#s-done .big,#s-done .card,#s-done h1{flex:none}
 h1{font-size:1.6em;margin:.3em 0}h2{margin:.2em 0}h3{margin:.6em 0 .2em;font-size:1em;color:#ffb347}
 .card{background:#1f2130;border-radius:14px;padding:10px 14px;margin:12px 0}
 .card ul{margin:.2em 0;padding-left:1.2em}
@@ -14,37 +17,45 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 .small{font-size:.85em;color:#9aa0b8}
 .top{display:flex;align-items:center;gap:10px}.bar{flex:1;height:8px;background:#2a2c3c;border-radius:4px;overflow:hidden}
 #prog{height:100%;width:0;background:#5fe0a0;transition:width .3s}
-.guide{display:flex;gap:12px;align-items:center;margin:10px 0}
-.guide img{width:88px;height:88px;object-fit:contain;background:#efe6d8;border-radius:12px;flex:none}
-.guide p{margin:.2em 0}.where{color:#ffd84a;font-weight:600}
-.cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:60vh;margin:0 auto}
-.cam video{width:100%;height:100%;object-fit:contain;display:block;transform:scaleX(-1)}.cam video.back{transform:none}
+.rtop{display:flex;align-items:center;gap:4px;flex:none}.rtop h2{flex:1;min-width:0;font-size:1.15em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtop .ghost{padding:10px 12px;min-width:44px;min-height:44px;font-size:1.05em;color:#eceef5;white-space:nowrap}
+.guide{flex:none}.gtxt p{margin:4px 0 0;font-size:.92em;line-height:1.35}#g-tip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#g-tip.full{display:block}
+.gimgs{display:flex;gap:6px}.gi{position:relative;flex:1;height:clamp(76px,14vh,120px)}.gi img{width:100%;height:100%;object-fit:contain;background:#efe6d8;border-radius:12px;display:block;cursor:zoom-in}
+.where{color:#ffd84a;font-weight:600}
+.cam{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;background:#000}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transform:scaleX(-1)}.cam video.back{transform:none}
 .camctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:8px}.camctl button{width:46px;height:46px;border-radius:50%;background:#000a;color:#fff;font-size:22px}
 .zoomrow{position:absolute;left:8px;right:64px;top:10px;display:flex;gap:8px;align-items:center;background:#000a;padding:4px 10px;border-radius:8px;font-size:.85em;color:#fff}.zoomrow input{flex:1}
-.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:800;text-shadow:0 0 20px #000;pointer-events:none}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(50vw,34vh);font-weight:800;text-shadow:0 0 20px #000;pointer-events:none}
 .count.rec{font-size:28px;align-items:flex-start;justify-content:flex-start;padding:10px;color:#ff4d4d}
 .sees{position:absolute;left:8px;bottom:8px;background:#000a;padding:4px 10px;border-radius:8px;font-size:.95em}
 .sees.ok{background:#1f8a5acc}
 .row{display:flex;gap:8px;align-items:center}.row .big{flex:1}
 .code{font:700 1.1em ui-monospace,monospace;word-break:break-all;color:#5fe0a0}
-.rv-big{width:100%;border-radius:12px;background:#000;display:block}
-.seek{width:100%;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-height:40vh;overflow:auto}
+.rv-big{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:12px;background:#000;display:block}
+.seek{width:100%;margin:0;height:32px;flex:none}#s-review h2,#s-review p{margin:0;flex:none}
+.grid{display:flex;gap:4px;overflow-x:auto;position:relative;flex:none}.grid div{flex:none;width:52px}.grid img{height:52px;object-fit:cover}
 .grid div{position:relative;cursor:pointer}.grid img{width:100%;display:block;border-radius:4px;border:2px solid transparent}
 .grid div.cur img{border-color:#ffd84a}.grid div.del img{opacity:.25}.grid div.del::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff4d4d;font-size:28px;font-weight:800}
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:6px 0 14px}
 .pk{background:#1f2130;color:#eceef5;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid transparent}
-.pk img,.pk .noimg{width:72px;height:72px;object-fit:contain;background:#efe6d8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.pk b{font-size:.9em;line-height:1.2}.pk img{width:80px;height:80px;object-fit:contain;background:#efe6d8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:36px}
 .pk.done{border-color:#5fe0a0}.pk .need{font-size:.72em;color:#ffd84a}.pk .cnt{font-size:.72em;color:#9aa0b8}
-.dist{display:flex;gap:6px;margin:6px 0}.dist button{flex:1;padding:8px;background:#2a2c3c;color:#cfd3e6}.dist button.sel{background:#ffb347;color:#14151c;font-weight:700}
+.dist{display:flex;gap:4px;flex:none}.dist button{padding:0 10px;min-height:44px;font-size:.9em;white-space:nowrap;background:#2a2c3c;color:#cfd3e6}.dist button.sel{background:#ffb347;color:#14151c;font-weight:700}
 .v3d{display:none;position:fixed;inset:0;background:#14151cf2;z-index:10;padding:12px;flex-direction:column}
 .v3d.on{display:flex}.v3d-top{display:flex;justify-content:space-between;align-items:center;font-size:1.2em;margin-bottom:8px}
 .v3d-top button{background:#2a2c3c;color:#fff;width:44px;height:44px;font-size:20px}
 #v3d-canvas{flex:1;border-radius:14px;overflow:hidden;touch-action:none}.v3d .small{text-align:center}
 .tap3d{position:absolute;left:4px;bottom:4px;font-size:.7em;background:#000a;padding:1px 6px;border-radius:6px}
-#g-img{cursor:zoom-in}
-.gimgs{display:flex;gap:6px;flex:none}.gi{position:relative}.gi .tap3d{top:auto;bottom:4px}
-#g-real,#g-vid{object-fit:cover;background:#000;cursor:zoom-in}.vreal-wrap{flex:1;min-height:0;display:flex;align-items:center;gap:6px}.vreal-img{flex:1;min-width:0;height:100%;object-fit:contain;border-radius:14px;touch-action:pan-y}.vnav{background:#2a2c3c;color:#fff;width:44px;height:64px;font-size:20px;flex:none}
-.pkimgs{position:relative}.pkimgs .pkreal{position:absolute;right:-10px;bottom:-6px;width:40px;height:40px;object-fit:cover;border:2px solid #1f2130;border-radius:8px;background:#000}
+.gi #g-real,.gi #g-vid{background:#000}.vreal-wrap{flex:1;min-height:0;display:flex;align-items:center;gap:6px}.vreal-img{flex:1;min-width:0;height:100%;object-fit:contain;border-radius:14px;touch-action:pan-y}.vnav{background:#2a2c3c;color:#fff;width:44px;height:64px;font-size:20px;flex:none}
+.pkimgs{position:relative}.pk .pkimgs .pkreal{position:absolute;right:-10px;bottom:-6px;width:40px;height:40px;object-fit:cover;border:2px solid #1f2130;border-radius:8px;background:#000}
 
-.pknew{position:absolute;right:-8px;top:-6px;background:#ff7a2f;color:#000;font-size:10px;font-weight:800;padding:1px 5px;border-radius:6px}
+
+/* phone held sideways: guide on the left, camera on the right */
+@media (orientation:landscape) and (max-height:520px){
+  #app{max-width:none}
+  #s-rec.on{display:grid;grid-template-columns:minmax(250px,38%) 1fr;grid-template-rows:auto 1fr auto;gap:6px 10px}
+  #s-rec .rtop{grid-area:1/1}#s-rec .guide{grid-area:2/1;overflow-y:auto;min-height:0}#s-rec .foot{grid-area:3/1}#s-rec .cam{grid-area:1/2/4/3}
+  .dist button{padding:0 8px}.rtop h2{font-size:1em}.gi{height:70px}
+  #s-review .small,#s-review .grid{display:none}#s-intro .foot{display:flex;gap:12px;align-items:center}#s-intro .foot .check{flex:1;margin:0}#s-intro .foot .big{width:auto;padding:12px 24px}
+}

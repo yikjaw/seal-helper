@@ -34,8 +34,8 @@ const REAL = true;    // real hand photos: the owner's own hands only (cropped, 
 const NEEDED = ["dog", "ram"];   // weakest seals right now: shown as "most needed"
 const ALL = ["dog","ram","snake","tiger","monkey","rat","ox","hare","dragon","horse","bird","boar","guard","rfire","rwater","rwind","rearth","rsummon","rpinky","decoy"];
 const WHERE = {
-  close: "📏 CLOSE: arm's length away. Chest and both hands in the picture.",
-  far:   "🚶 FAR: prop your device up, step back 2–3 m. Whole upper body in the picture.",
+  close: "📏 Arm's length away, chest and hands in the picture.",
+  far:   "🚶 Prop your phone up, step back 2–3 m, whole upper body in the picture.",
 };
 
 const $ = id => document.getElementById(id);
@@ -100,7 +100,8 @@ async function liveLoop() {
     if ($("s-rec").classList.contains("on") && curStep && !document.querySelector(".v3d.on")) {
       try { lastSees = await predict(); } catch (e) { lastSees = null; }
       const want = curStep.seal, el = $("sees");
-      if (lastSees) {
+      if (NEW_SIGNS.has(want)) { el.className = "sees"; el.textContent = "🆕 new sign: the AI is still learning it"; }
+      else if (lastSees) {
         const ok = lastSees.seal === want;
         el.className = "sees" + (ok ? " ok" : "");
         el.textContent = want === "none" ? (lastSees.seal ? `game AI sees: ${lastSees.seal}` : "game AI sees: no seal ✅")
@@ -139,8 +140,6 @@ async function openCam(deviceId) {
     z.parentElement.style.display = ""; z.oninput = () => tr.applyConstraints({ advanced: [{ zoom: +z.value }] }).catch(() => {});
     if (cap.zoom.min < (set.zoom || 1)) { z.value = cap.zoom.min; z.oninput(); }   // start as wide as it goes
   } else z.parentElement.style.display = "none";
-  const fit = () => { if (video.videoWidth) document.querySelector(".cam").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`; };
-  video.onresize = fit; fit();   // show the WHOLE camera picture (what gets saved), not a cropped part
 }
 $("b-flip").onclick = async () => { if (busy) return; facing = facing === "user" ? "environment" : "user";
   try { await openCam(); } catch (e) { facing = facing === "user" ? "environment" : "user"; alert("This phone has no other camera."); await openCam().catch(() => {}); } };
@@ -151,20 +150,22 @@ $("b-start").onclick = async () => {
   upload("session.json", json({ nick: $("nick").value.trim().slice(0, 30), agreed: true, at: new Date().toISOString(), ua: navigator.userAgent }), "application/json");
   loadModel(); showPicker();
 };
+const GROUPS = [["🆕 New signs", ALL.filter(k => NEW_SIGNS.has(k))], ["⭐ Most needed", NEEDED], ["Classic seals", ALL.filter(k => !NEW_SIGNS.has(k) && !NEEDED.includes(k))]];
 function showPicker() {
   const g = $("pick"); g.innerHTML = "";
-  ALL.forEach(k => {
-    const name = k === "none" ? "No seal" : SEALS[k][0];
-    const c = (doneCount[k + "_close"] || 0), f = (doneCount[k + "_far"] || 0);
-    const d = document.createElement("button"); d.className = "pk" + (c + f ? " done" : "");
-    d.innerHTML = (k === "none" ? `<div class="noimg">🙌</div>` : `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg?v=23" alt="">${HASREAL(k) ? `<img class="pkreal" src="real/${k}.jpg?v=8" alt="">` : ""}${NEW_SIGNS.has(k) ? `<span class="pknew">NEW</span>` : ""}</div>`) +
-      `<b>${name}</b>` + (k === "none" ? "" : `<span class="cnt">${HASREAL(k) ? "tap pictures: 3D / real" : "tap picture: 3D"}</span>`) + (NEEDED.includes(k) ? `<span class="need">⭐ most needed</span>` : "") +
-      `<span class="cnt">${c ? "close ✓" : "close"} · ${f ? "far ✓" : "far"}</span>`;
-    d.onclick = e => { if (e.target.classList.contains("pkreal")) { showReal(k); return; } if (e.target.tagName === "IMG" && window.open3D) { window.open3D(k, name); return; } guided = false; openSeal(k, c && !f ? "far" : "close"); };
-    g.appendChild(d);
-  });
+  for (const [title, keys] of GROUPS) {
+    const t = document.createElement("h3"); t.textContent = title; g.appendChild(t);
+    const box = document.createElement("div"); box.className = "pick"; g.appendChild(box);
+    keys.forEach(k => {
+      const c = doneCount[k + "_close"], f = doneCount[k + "_far"], d = document.createElement("button"); d.className = "pk" + (c || f ? " done" : "");
+      d.innerHTML = `<div class="pkimgs"><img src="img/${SEALS[k][1]}.jpg?v=24" alt="">${HASREAL(k) ? `<img class="pkreal" src="real/${k}.jpg?v=8" alt="">` : ""}</div><b>${SEALS[k][0]}</b>` +
+        (c || f ? `<span class="cnt">${[c && "close ✓", f && "far ✓"].filter(Boolean).join(" · ")}</span>` : "");
+      d.onclick = () => { guided = false; openSeal(k, c && !f ? "far" : "close"); };   // 3D / photo / video are on the next screen
+      box.appendChild(d);
+    });
+  }
   const total = Object.values(doneCount).reduce((x, y) => x + y, 0);
-  $("pick-n").textContent = total ? `You've done ${total} recording${total > 1 ? "s" : ""} so far. Thank you! 🙏` : "Pick any seal you like. Do as many or as few as you want.";
+  $("pick-n").textContent = total ? `You've done ${total} recording${total > 1 ? "s" : ""} so far. Thank you! 🙏` : "Tap one to see how it's done and record it. Do as many or as few as you want.";
   $("b-finish").style.display = total ? "block" : "none";
   show("s-plan");
 }
@@ -177,13 +178,14 @@ function guidedNext() {
 const skipped = new Set();
 function goGuided() {
   const n = guidedNext();
-  if (!n) { guided = false; alert("You did every seal, close and far! 🎉 Thank you so much!"); showPicker(); return; }
+  if (!n) { guided = false; alert("You did every seal, close and far! 🎉 Thank you so much!"); toPicker(); return; }
   if (n.dist === "far" && (!curStep || curStep.dist !== "far")) alert("Now the FAR part! Prop your device up (against a wall, a book…) and step back 2–3 m so your whole upper body shows.");
   openSeal(n.seal, n.dist);
 }
 $("b-all").onclick = () => { guided = true; skipped.clear(); curStep = null; goGuided(); };
+$("g-tip").onclick = () => $("g-tip").classList.toggle("full");
 $("b-skip").onclick = () => { if (busy) return; skipped.add(curStep.seal + "_" + curStep.dist); goGuided(); };
-function openSeal(seal, dist) { curStep = { seal, dist }; showStep(); show("s-rec"); }
+function openSeal(seal, dist) { curStep = { seal, dist }; showStep(); show("s-rec"); if (!history.state) history.pushState({ rec: 1 }, ""); }
 function showStep() {
   const st = curStep;
   if (st.seal === "none") {
@@ -191,14 +193,14 @@ function showStep() {
     $("g-tip").textContent = "Just move your hands naturally: wave, scratch your head, hold your phone, touch your face. Anything that is NOT a seal.";
   } else {
     const [name, img, tip] = SEALS[st.seal];
-    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg?v=23`; $("g-img").nextElementSibling.style.display = ""; $("g-real").src = HASREAL(st.seal) ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = HASREAL(st.seal) ? "" : "none";
-    $("g-vidbox").style.display = VID(st.seal) ? "" : "none"; $("g-vid").src = VID(st.seal) ? `vid/${st.seal}.webp?v=13` : ""; $("g-name").textContent = name; $("g-tip").textContent = tip + " Hold it still, move a little between pictures.";
+    $("g-img").style.visibility = "visible"; $("g-img").src = `img/${img}.jpg?v=24`; $("g-img").nextElementSibling.style.display = ""; $("g-real").src = HASREAL(st.seal) ? `real/${st.seal}.jpg?v=8` : ""; $("g-real").parentElement.style.display = HASREAL(st.seal) ? "" : "none";
+    $("g-vidbox").style.display = VID(st.seal) ? "" : "none"; $("g-vid").src = VID(st.seal) ? `vid/${st.seal}.webp?v=13` : ""; $("g-name").textContent = name; $("g-tip").textContent = tip; $("g-tip").classList.remove("full");
   }
   $("g-where").textContent = WHERE[st.dist];
   $("d-close").classList.toggle("sel", st.dist === "close"); $("d-far").classList.toggle("sel", st.dist === "far");
-  $("b-skip").style.display = guided ? "inline-block" : "none";
+  $("b-skip").style.display = guided ? "block" : "none";
   const left = guided ? ALL.length * 2 - Object.keys(doneCount).length - skipped.size : 0;
-  $("b-back").textContent = guided ? `← Stop (${left} left)` : "← All seals";
+  $("b-back").textContent = guided ? `← ${left} left` : "←";
   $("b-rec").disabled = false; $("count").textContent = ""; $("count").className = "count";
 }
 $("g-img").onclick = () => { if (window.open3D && curStep) window.open3D(curStep.seal, SEALS[curStep.seal][0]); };
@@ -206,7 +208,13 @@ $("g-img").onclick = () => { if (window.open3D && curStep) window.open3D(curStep
 window.overlayOpened = () => { if (!(history.state && history.state.ov)) history.pushState({ ov: 1 }, ""); };
 window.overlayClose = () => { if (history.state && history.state.ov) history.back(); else closeOverlays(); };
 function closeOverlays() { document.querySelectorAll(".v3d.on").forEach(e => e.classList.remove("on")); if (window.stop3D) window.stop3D(); }
-addEventListener("popstate", closeOverlays);
+// Back button: closes a big view first, then goes from recording back to the seal list (never leaves the page mid-way)
+addEventListener("popstate", () => {
+  if (document.querySelector(".v3d.on")) { closeOverlays(); return; }
+  if (busy) { history.pushState({ rec: 1 }, ""); return; }
+  if ($("s-rec").classList.contains("on") || $("s-review").classList.contains("on")) { clearShots(); guided = false; showPicker(); }
+});
+const toPicker = () => { if (history.state && history.state.rec) history.back(); else { clearShots(); guided = false; showPicker(); } };
 const REAL_N = k => k === "guard" || k === "decoy" ? 2 : 3;   // extra photos: real/<seal>_1..N.jpg (owner's own hands)
 let realK = null, realI = 1;
 const VID = k => k !== "guard" && k !== "none" && !NEW_SIGNS.has(k);   // looping clips: vid/<seal>.webp (owner's own hands, no face)
@@ -225,7 +233,7 @@ $("g-vid").onclick = () => showVid(curStep.seal);
 $("vreal-close").onclick = () => overlayClose();
 $("d-close").onclick = () => { if (!busy) { curStep.dist = "close"; showStep(); } };
 $("d-far").onclick = () => { if (!busy) { curStep.dist = "far"; showStep(); } };
-$("b-back").onclick = () => { if (!busy) { guided = false; showPicker(); } };
+$("b-back").onclick = () => { if (!busy) toPicker(); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 $("b-rec").onclick = async () => {
   if (busy) return; busy = true; $("b-rec").disabled = true;
@@ -261,11 +269,12 @@ function review(p) {
 function setCur(i) {
   cur = i; $("rv-big").src = shots[i].url; $("rv-seek").value = i;
   [...$("rv-grid").children].forEach((d, k) => d.classList.toggle("cur", k === i));
+  const t = $("rv-grid").children[i], g = $("rv-grid"); if (t) g.scrollLeft = t.offsetLeft - g.clientWidth / 2 + t.clientWidth / 2;
 }
 $("rv-seek").oninput = e => setCur(+e.target.value);
 function clearShots() { shots.forEach(s => URL.revokeObjectURL(s.url)); shots = []; }
 $("b-keep").onclick = () => {
-  clearShots(); if (guided) goGuided(); else showPicker();
+  if (guided) { clearShots(); goGuided(); } else toPicker();
 };
 $("b-retake").onclick = () => {   // throw this clip away and record it again
   const { clip, st } = pending, k = st.seal + "_" + st.dist;
