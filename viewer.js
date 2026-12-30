@@ -23,7 +23,7 @@ window.open3D = async (seal, name) => {
   if (current) { scene.remove(current); current = null; }
   cam.position.set(0, 0.05, 0.75); ctl.target.set(0, 0, 0); ctl.autoRotate = true;
   try {
-    if (!cache[seal]) cache[seal] = (await loader.loadAsync(`3d/${seal}.glb?v=22`)).scene;
+    if (!cache[seal]) cache[seal] = (await loader.loadAsync(`3d/${seal}.glb?v=23`)).scene;
     current = cache[seal]; current.traverse(o => { if (o.isMesh) o.material = skin; }); scene.add(current);
     const d = new THREE.Box3().setFromObject(current).getSize(new THREE.Vector3()), big = Math.max(d.y, Math.hypot(d.x, d.z) / Math.min(1, cam.aspect));   // small one-hand signs: come closer
     cam.position.set(0, 0.05, Math.min(0.75, Math.max(0.4, big * 2.6 + 0.05)));
